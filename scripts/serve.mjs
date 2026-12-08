@@ -20,9 +20,19 @@ function resolve(urlPath) {
     return null;
 }
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
     const file = resolve(new URL(req.url, "http://x").pathname);
     if (!file) { res.writeHead(404); res.end("Not found"); return; }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
-}).listen(PORT, () => console.log(`http://localhost:${PORT}`));
+});
+
+// 端口被占用时自动换下一个
+let port = PORT;
+server.on("error", err => {
+    if (err.code !== "EADDRINUSE" || port >= PORT + 20) throw err;
+    console.log(`端口 ${port} 已被占用，尝试 ${port + 1}`);
+    server.listen(++port);
+});
+server.on("listening", () => console.log(`http://localhost:${port}`));
+server.listen(port);
