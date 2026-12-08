@@ -16,68 +16,12 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="favicon.svg">
     <title>U.S. News 美国大学与专业排名全览 — 综合大学 · 法学院 · 6大本科专业</title>
-    <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts Inter & Noto Sans SC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- 引入 D3.js 与 TopoJSON 用于绘制标准美国各州边界与经纬度投影 -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+    <script defer src="assets/vendor/d3.min.js"></script>
+    <script defer src="assets/vendor/topojson-client.min.js"></script>
     <!-- 应用数据与逻辑（defer：不阻塞首屏解析，按顺序在 d3 之后执行） -->
     <script defer src="app.js"></script>
-    <script>
-        // 主题色板：所有 Tailwind 色阶改为 CSS 变量，深色模式下翻转明暗，JS 动态生成的标记也自动适配
-        (function () {
-            const P = {
-                slate:   ["f8fafc","f1f5f9","e2e8f0","cbd5e1","94a3b8","64748b","475569","334155","1e293b","0f172a","020617"],
-                blue:    ["eff6ff","dbeafe","bfdbfe","93c5fd","60a5fa","3b82f6","2563eb","1d4ed8","1e40af","1e3a8a","172554"],
-                indigo:  ["eef2ff","e0e7ff","c7d2fe","a5b4fc","818cf8","6366f1","4f46e5","4338ca","3730a3","312e81","1e1b4b"],
-                emerald: ["ecfdf5","d1fae5","a7f3d0","6ee7b7","34d399","10b981","059669","047857","065f46","064e3b","022c22"],
-                amber:   ["fffbeb","fef3c7","fde68a","fcd34d","fbbf24","f59e0b","d97706","b45309","92400e","78350f","451a03"],
-                green:   ["f0fdf4","dcfce7","bbf7d0","86efac","4ade80","22c55e","16a34a","15803d","166534","14532d","052e16"],
-                red:     ["fef2f2","fee2e2","fecaca","fca5a5","f87171","ef4444","dc2626","b91c1c","991b1b","7f1d1d","450a0a"],
-                rose:    ["fff1f2","ffe4e6","fecdd3","fda4af","fb7185","f43f5e","e11d48","be123c","9f1239","881337","4c0519"]
-            };
-            // 深色模式中性色阶（50 = 最暗的底色，900 = 最亮的正文）
-            const SLATE_DARK = ["0d1424","182134","253047","364260","7a879e","94a1b6","aab5c7","c6cfdc","dde3ec","eef2f7","f8fafc"];
-            const STEPS = [50,100,200,300,400,500,600,700,800,900,950];
-            const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(" ");
-            // 彩色色阶：浅色 tint 与深色文字互换（50↔950 … 300↔700），400–600 保持不变以维持按钮对比度
-            const flip = arr => arr.map((_, i) => (i >= 4 && i <= 6) ? arr[i] : arr[10 - i]);
-
-            const varsFor = dark => Object.entries(P).map(([name, arr]) => {
-                const src = !dark ? arr : (name === "slate" ? SLATE_DARK : flip(arr));
-                return src.map((h, i) => `--${name}-${STEPS[i]}:${rgb(h)};`).join("");
-            }).join("") + `--surface:${dark ? "18 26 44" : "255 255 255"};`;
-
-            const css = `:root{${varsFor(false)}} html.dark{${varsFor(true)}} html.dark .theme-fixed{${varsFor(false)}}`;
-            const style = document.createElement("style");
-            style.id = "theme-palette-vars";
-            style.textContent = css;
-            document.head.appendChild(style);
-
-            const colors = {};
-            Object.keys(P).forEach(name => {
-                colors[name] = {};
-                STEPS.forEach(s => { colors[name][s] = `rgb(var(--${name}-${s}) / <alpha-value>)`; });
-            });
-
-            tailwind.config = {
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        colors,
-                        fontFamily: {
-                            sans: ['Inter', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
-                        }
-                    }
-                }
-            };
-        })();
-    </script>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col pb-24 sm:pb-16">
 

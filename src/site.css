@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 html { -webkit-tap-highlight-color: transparent; }
 html.dark { color-scheme: dark; }
 /* 深色模式：白色卡片表面 → 深色表面（.theme-fixed 内保持原样） */

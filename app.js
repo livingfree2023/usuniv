@@ -1155,6 +1155,7 @@ async function initUSMap() {
     });
 
     const topoSources = [
+        "assets/vendor/us-states-10m.json",
         "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json",
         "https://unpkg.com/us-atlas@3/states-10m.json"
     ];
