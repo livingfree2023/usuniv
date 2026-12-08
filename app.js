@@ -1,624 +1,4 @@
 // =========================================================================
-// 1. 全美高校统一基础地理与信息主库 (UNIFIED UNIVERSITY MASTER REGISTRY)
-// =========================================================================
-const UNI_MASTER = {
-    mit: { nameCn: "麻省理工学院", shortEn: "MIT", fullEn: "Massachusetts Institute of Technology", city: "Cambridge", state: "MA", type: "私立", lat: 42.3601, lng: -71.0942, url: "https://www.mit.edu" },
-    princeton: { nameCn: "普林斯顿大学", shortEn: "Princeton", fullEn: "Princeton University", city: "Princeton", state: "NJ", type: "私立", lat: 40.3431, lng: -74.6551, url: "https://www.princeton.edu" },
-    harvard: { nameCn: "哈佛大学", shortEn: "Harvard", fullEn: "Harvard University", city: "Cambridge", state: "MA", type: "私立", lat: 42.3770, lng: -71.1167, url: "https://www.harvard.edu" },
-    yale: { nameCn: "耶鲁大学", shortEn: "Yale", fullEn: "Yale University", city: "New Haven", state: "CT", type: "私立", lat: 41.3163, lng: -72.9223, url: "https://www.yale.edu" },
-    caltech: { nameCn: "加州理工学院", shortEn: "Caltech", fullEn: "California Institute of Technology", city: "Pasadena", state: "CA", type: "私立", lat: 34.1377, lng: -118.1253, url: "https://www.caltech.edu" },
-    stanford: { nameCn: "斯坦福大学", shortEn: "Stanford", fullEn: "Stanford University", city: "Stanford", state: "CA", type: "私立", lat: 37.4275, lng: -122.1697, url: "https://www.stanford.edu" },
-    upenn: { nameCn: "宾夕法尼亚大学", shortEn: "UPenn", fullEn: "University of Pennsylvania", city: "Philadelphia", state: "PA", type: "私立", lat: 39.9522, lng: -75.1932, url: "https://www.upenn.edu" },
-    duke: { nameCn: "杜克大学", shortEn: "Duke", fullEn: "Duke University", city: "Durham", state: "NC", type: "私立", lat: 36.0014, lng: -78.9382, url: "https://www.duke.edu" },
-    uchicago: { nameCn: "芝加哥大学", shortEn: "UChicago", fullEn: "University of Chicago", city: "Chicago", state: "IL", type: "私立", lat: 41.7886, lng: -87.5987, url: "https://www.uchicago.edu" },
-    jhu: { nameCn: "约翰斯·霍普金斯大学", shortEn: "JHU", fullEn: "Johns Hopkins University", city: "Baltimore", state: "MD", type: "私立", lat: 39.3299, lng: -76.6205, url: "https://www.jhu.edu" },
-    northwestern: { nameCn: "西北大学", shortEn: "Northwestern", fullEn: "Northwestern University", city: "Evanston", state: "IL", type: "私立", lat: 42.0565, lng: -87.6753, url: "https://www.northwestern.edu" },
-    columbia: { nameCn: "哥伦比亚大学", shortEn: "Columbia", fullEn: "Columbia University", city: "New York", state: "NY", type: "私立", lat: 40.8075, lng: -73.9626, url: "https://www.columbia.edu" },
-    dartmouth: { nameCn: "达特茅斯学院", shortEn: "Dartmouth", fullEn: "Dartmouth College", city: "Hanover", state: "NH", type: "私立", lat: 43.7044, lng: -72.2887, url: "https://home.dartmouth.edu" },
-    cmu: { nameCn: "卡内基梅隆大学", shortEn: "CMU", fullEn: "Carnegie Mellon University", city: "Pittsburgh", state: "PA", type: "私立", lat: 40.4432, lng: -79.9428, url: "https://www.cmu.edu" },
-    cornell: { nameCn: "康奈尔大学", shortEn: "Cornell", fullEn: "Cornell University", city: "Ithaca", state: "NY", type: "私立", lat: 42.4534, lng: -76.4735, url: "https://www.cornell.edu" },
-    brown: { nameCn: "布朗大学", shortEn: "Brown", fullEn: "Brown University", city: "Providence", state: "RI", type: "私立", lat: 41.8268, lng: -71.4025, url: "https://www.brown.edu" },
-    rice: { nameCn: "莱斯大学", shortEn: "Rice", fullEn: "Rice University", city: "Houston", state: "TX", type: "私立", lat: 29.7174, lng: -95.4018, url: "https://www.rice.edu" },
-    vanderbilt: { nameCn: "范德堡大学", shortEn: "Vanderbilt", fullEn: "Vanderbilt University", city: "Nashville", state: "TN", type: "私立", lat: 36.1447, lng: -86.8027, url: "https://www.vanderbilt.edu" },
-    washu: { nameCn: "圣路易斯华盛顿大学", shortEn: "WashU", fullEn: "Washington University in St. Louis", city: "St. Louis", state: "MO", type: "私立", lat: 38.6488, lng: -90.3108, url: "https://wustl.edu" },
-    ucb: { nameCn: "加州大学伯克利分校", shortEn: "UC Berkeley", fullEn: "University of California, Berkeley", city: "Berkeley", state: "CA", type: "公立", lat: 37.8719, lng: -122.2585, url: "https://www.berkeley.edu" },
-    ucla: { nameCn: "加州大学洛杉矶分校", shortEn: "UCLA", fullEn: "University of California, Los Angeles", city: "Los Angeles", state: "CA", type: "公立", lat: 34.0689, lng: -118.4452, url: "https://www.ucla.edu" },
-    notredame: { nameCn: "圣母大学", shortEn: "Notre Dame", fullEn: "University of Notre Dame", city: "Notre Dame", state: "IN", type: "私立", lat: 41.7056, lng: -86.2353, url: "https://www.nd.edu" },
-    emory: { nameCn: "埃默里大学", shortEn: "Emory", fullEn: "Emory University", city: "Atlanta", state: "GA", type: "私立", lat: 33.7925, lng: -84.3240, url: "https://www.emory.edu" },
-    georgetown: { nameCn: "乔治城大学", shortEn: "Georgetown", fullEn: "Georgetown University", city: "Washington", state: "D.C.", type: "私立", lat: 38.9076, lng: -77.0723, url: "https://www.georgetown.edu" },
-    umich: { nameCn: "密歇根大学安娜堡分校", shortEn: "UMich", fullEn: "University of Michigan-Ann Arbor", city: "Ann Arbor", state: "MI", type: "公立", lat: 42.2780, lng: -83.7382, url: "https://umich.edu" },
-    uva: { nameCn: "弗吉尼亚大学", shortEn: "UVA", fullEn: "University of Virginia", city: "Charlottesville", state: "VA", type: "公立", lat: 38.0336, lng: -78.5080, url: "https://www.virginia.edu" },
-    unc: { nameCn: "北卡罗来纳大学教堂山分校", shortEn: "UNC", fullEn: "University of North Carolina at Chapel Hill", city: "Chapel Hill", state: "NC", type: "公立", lat: 35.9049, lng: -79.0469, url: "https://www.unc.edu" },
-    usc: { nameCn: "南加州大学", shortEn: "USC", fullEn: "University of Southern California", city: "Los Angeles", state: "CA", type: "私立", lat: 34.0224, lng: -118.2851, url: "https://www.usc.edu" },
-    gatech: { nameCn: "佐治亚理工学院", shortEn: "Georgia Tech", fullEn: "Georgia Institute of Technology", city: "Atlanta", state: "GA", type: "公立", lat: 33.7756, lng: -84.3963, url: "https://www.gatech.edu" },
-    ucsd: { nameCn: "加州大学圣地亚哥分校", shortEn: "UCSD", fullEn: "University of California, San Diego", city: "La Jolla", state: "CA", type: "公立", lat: 32.8801, lng: -117.2340, url: "https://ucsd.edu" },
-    bc: { nameCn: "波士顿学院", shortEn: "BC", fullEn: "Boston College", city: "Chestnut Hill", state: "MA", type: "私立", lat: 42.3355, lng: -71.1685, url: "https://www.bc.edu" },
-    nyu: { nameCn: "纽约大学", shortEn: "NYU", fullEn: "New York University", city: "New York", state: "NY", type: "私立", lat: 40.7295, lng: -73.9965, url: "https://www.nyu.edu" },
-    tufts: { nameCn: "塔夫茨大学", shortEn: "Tufts", fullEn: "Tufts University", city: "Medford", state: "MA", type: "私立", lat: 42.4085, lng: -71.1183, url: "https://www.tufts.edu" },
-    bu: { nameCn: "波士顿大学", shortEn: "BU", fullEn: "Boston University", city: "Boston", state: "MA", type: "私立", lat: 42.3505, lng: -71.1054, url: "https://www.bu.edu" },
-    ucdavis: { nameCn: "加州大学戴维斯分校", shortEn: "UC Davis", fullEn: "University of California, Davis", city: "Davis", state: "CA", type: "公立", lat: 38.5382, lng: -121.7617, url: "https://www.ucdavis.edu" },
-    uci: { nameCn: "加州大学尔湾分校", shortEn: "UC Irvine", fullEn: "University of California, Irvine", city: "Irvine", state: "CA", type: "公立", lat: 33.6405, lng: -117.8443, url: "https://uci.edu" },
-    uf: { nameCn: "佛罗里达大学", shortEn: "UF", fullEn: "University of Florida", city: "Gainesville", state: "FL", type: "公立", lat: 29.6436, lng: -82.3549, url: "https://www.ufl.edu" },
-    uiuc: { nameCn: "伊利诺伊大学厄巴纳-香槟分校", shortEn: "UIUC", fullEn: "University of Illinois Urbana-Champaign", city: "Champaign", state: "IL", type: "公立", lat: 40.1020, lng: -88.2272, url: "https://illinois.edu" },
-    utaustin: { nameCn: "德克萨斯大学奥斯汀分校", shortEn: "UT Austin", fullEn: "University of Texas at Austin", city: "Austin", state: "TX", type: "公立", lat: 30.2849, lng: -97.7341, url: "https://www.utexas.edu" },
-    wisc: { nameCn: "威斯康星大学麦迪逊分校", shortEn: "UW-Madison", fullEn: "University of Wisconsin-Madison", city: "Madison", state: "WI", type: "公立", lat: 43.0766, lng: -89.4125, url: "https://www.wisc.edu" },
-    wakeforest: { nameCn: "维克森林大学", shortEn: "Wake Forest", fullEn: "Wake Forest University", city: "Winston-Salem", state: "NC", type: "私立", lat: 36.1335, lng: -80.2770, url: "https://www.wfu.edu" },
-    neu: { nameCn: "东北大学", shortEn: "NEU", fullEn: "Northeastern University", city: "Boston", state: "MA", type: "私立", lat: 42.3398, lng: -71.0892, url: "https://www.northeastern.edu" },
-    villanova: { nameCn: "维拉诺瓦大学", shortEn: "Villanova", fullEn: "Villanova University", city: "Villanova", state: "PA", type: "私立", lat: 40.0369, lng: -75.3426, url: "https://www.villanova.edu" },
-    cwru: { nameCn: "凯斯西储大学", shortEn: "CWRU", fullEn: "Case Western Reserve University", city: "Cleveland", state: "OH", type: "私立", lat: 41.5043, lng: -81.6084, url: "https://case.edu" },
-    lehigh: { nameCn: "理海大学", shortEn: "Lehigh", fullEn: "Lehigh University", city: "Bethlehem", state: "PA", type: "私立", lat: 40.6054, lng: -75.3773, url: "https://www2.lehigh.edu" },
-    osu: { nameCn: "俄亥俄州立大学", shortEn: "OSU", fullEn: "Ohio State University", city: "Columbus", state: "OH", type: "公立", lat: 40.0067, lng: -83.0305, url: "https://www.osu.edu" },
-    rutgers: { nameCn: "罗格斯大学新布朗斯维克分校", shortEn: "Rutgers", fullEn: "Rutgers University-New Brunswick", city: "New Brunswick", state: "NJ", type: "公立", lat: 40.5008, lng: -74.4474, url: "https://www.rutgers.edu" },
-    ucsb: { nameCn: "加州大学圣塔芭芭拉分校", shortEn: "UCSB", fullEn: "University of California, Santa Barbara", city: "Santa Barbara", state: "CA", type: "公立", lat: 34.4140, lng: -119.8489, url: "https://www.ucsb.edu" },
-    umd: { nameCn: "马里兰大学帕克分校", shortEn: "UMD", fullEn: "University of Maryland, College Park", city: "College Park", state: "MD", type: "公立", lat: 38.9869, lng: -76.9426, url: "https://umd.edu" },
-    rochester: { nameCn: "罗切斯特大学", shortEn: "URochester", fullEn: "University of Rochester", city: "Rochester", state: "NY", type: "私立", lat: 43.1306, lng: -77.6260, url: "https://www.rochester.edu" },
-    uw: { nameCn: "华盛顿大学", shortEn: "UW", fullEn: "University of Washington", city: "Seattle", state: "WA", type: "公立", lat: 47.6553, lng: -122.3035, url: "https://www.washington.edu" },
-    uga: { nameCn: "佐治亚大学", shortEn: "UGA", fullEn: "University of Georgia", city: "Athens", state: "GA", type: "公立", lat: 33.9480, lng: -83.3773, url: "https://www.uga.edu" },
-    vt: { nameCn: "弗吉尼亚理工大学", shortEn: "Virginia Tech", fullEn: "Virginia Polytechnic Institute and State University", city: "Blacksburg", state: "VA", type: "公立", lat: 37.2284, lng: -80.4234, url: "https://www.vt.edu" },
-    wm: { nameCn: "威廉玛丽学院", shortEn: "William & Mary", fullEn: "College of William & Mary", city: "Williamsburg", state: "VA", type: "公立", lat: 37.2707, lng: -76.7075, url: "https://www.wm.edu" },
-    psu: { nameCn: "宾夕法尼亚州立大学帕克分校", shortEn: "Penn State", fullEn: "Pennsylvania State University-University Park", city: "University Park", state: "PA", type: "公立", lat: 40.7982, lng: -77.8599, url: "https://www.psu.edu" },
-    purdue: { nameCn: "普渡大学西拉法叶分校", shortEn: "Purdue", fullEn: "Purdue University-West Lafayette", city: "West Lafayette", state: "IN", type: "公立", lat: 40.4237, lng: -86.9212, url: "https://www.purdue.edu" },
-    scu: { nameCn: "圣克拉拉大学", shortEn: "Santa Clara", fullEn: "Santa Clara University", city: "Santa Clara", state: "CA", type: "私立", lat: 37.3496, lng: -121.9390, url: "https://www.scu.edu" },
-    umiami: { nameCn: "迈阿密大学", shortEn: "UMiami", fullEn: "University of Miami", city: "Coral Gables", state: "FL", type: "私立", lat: 25.7174, lng: -80.2781, url: "https://welcome.miami.edu" },
-    brandeis: { nameCn: "布兰迪斯大学", shortEn: "Brandeis", fullEn: "Brandeis University", city: "Waltham", state: "MA", type: "私立", lat: 42.3654, lng: -71.2586, url: "https://www.brandeis.edu" },
-    fsu: { nameCn: "佛罗里达州立大学", shortEn: "FSU", fullEn: "Florida State University", city: "Tallahassee", state: "FL", type: "公立", lat: 30.4419, lng: -84.2985, url: "https://www.fsu.edu" },
-    gwu: { nameCn: "乔治华盛顿大学", shortEn: "GWU", fullEn: "George Washington University", city: "Washington", state: "D.C.", type: "私立", lat: 38.8997, lng: -77.0486, url: "https://www.gwu.edu" },
-    stevens: { nameCn: "史蒂文斯理工学院", shortEn: "Stevens", fullEn: "Stevens Institute of Technology", city: "Hoboken", state: "NJ", type: "私立", lat: 40.7448, lng: -74.0256, url: "https://www.stevens.edu" },
-    stonybrook: { nameCn: "纽约州立大学石溪分校", shortEn: "Stony Brook", fullEn: "Stony Brook University-SUNY", city: "Stony Brook", state: "NY", type: "公立", lat: 40.9124, lng: -73.1234, url: "https://www.stonybrook.edu" },
-    tamu: { nameCn: "德克萨斯农工大学", shortEn: "TAMU", fullEn: "Texas A&M University", city: "College Station", state: "TX", type: "公立", lat: 30.6187, lng: -96.3365, url: "https://www.tamu.edu" },
-    tulane: { nameCn: "杜兰大学", shortEn: "Tulane", fullEn: "Tulane University", city: "New Orleans", state: "LA", type: "私立", lat: 29.9407, lng: -90.1203, url: "https://tulane.edu" },
-    umass: { nameCn: "马萨诸塞大学阿默斯特分校", shortEn: "UMass Amherst", fullEn: "University of Massachusetts Amherst", city: "Amherst", state: "MA", type: "公立", lat: 42.3868, lng: -72.5301, url: "https://www.umass.edu" },
-    umn: { nameCn: "明尼苏达大学双城分校", shortEn: "UMN", fullEn: "University of Minnesota-Twin Cities", city: "Minneapolis", state: "MN", type: "公立", lat: 44.9740, lng: -93.2277, url: "https://twin-cities.umn.edu" },
-    pitt: { nameCn: "匹兹堡大学", shortEn: "Pitt", fullEn: "University of Pittsburgh", city: "Pittsburgh", state: "PA", type: "公立", lat: 40.4444, lng: -79.9608, url: "https://www.pitt.edu" },
-    msu: { nameCn: "密歇根州立大学", shortEn: "MSU", fullEn: "Michigan State University", city: "East Lansing", state: "MI", type: "公立", lat: 42.7018, lng: -84.4822, url: "https://msu.edu" },
-    rpi: { nameCn: "伦斯勒理工学院", shortEn: "RPI", fullEn: "Rensselaer Polytechnic Institute", city: "Troy", state: "NY", type: "私立", lat: 42.7298, lng: -73.6789, url: "https://www.rpi.edu" },
-    ucmerced: { nameCn: "加州大学默塞德分校", shortEn: "UC Merced", fullEn: "University of California, Merced", city: "Merced", state: "CA", type: "公立", lat: 37.3647, lng: -120.4241, url: "https://www.ucmerced.edu" },
-    syracuse: { nameCn: "雪城大学", shortEn: "Syracuse", fullEn: "Syracuse University", city: "Syracuse", state: "NY", type: "私立", lat: 43.0392, lng: -76.1351, url: "https://www.syracuse.edu" },
-    binghamton: { nameCn: "纽约州立大学宾汉姆顿分校", shortEn: "Binghamton", fullEn: "Binghamton University-SUNY", city: "Vestal", state: "NY", type: "公立", lat: 42.0894, lng: -75.9695, url: "https://www.binghamton.edu" },
-    howard: { nameCn: "霍华德大学", shortEn: "Howard", fullEn: "Howard University", city: "Washington", state: "D.C.", type: "私立", lat: 38.9227, lng: -77.0194, url: "https://howard.edu" },
-    iu: { nameCn: "印第安纳大学伯明顿分校", shortEn: "IU Bloomington", fullEn: "Indiana University Bloomington", city: "Bloomington", state: "IN", type: "公立", lat: 39.1754, lng: -86.5126, url: "https://bloomington.iu.edu" },
-    ncsu: { nameCn: "北卡罗来纳州立大学", shortEn: "NC State", fullEn: "North Carolina State University", city: "Raleigh", state: "NC", type: "公立", lat: 35.7847, lng: -78.6821, url: "https://www.ncsu.edu" },
-    rutgers_newark: { nameCn: "罗格斯大学纽瓦克分校", shortEn: "Rutgers-Newark", fullEn: "Rutgers University-Newark", city: "Newark", state: "NJ", type: "公立", lat: 40.7418, lng: -74.1743, url: "https://www.newark.rutgers.edu" },
-    uconn: { nameCn: "康涅狄格大学", shortEn: "UConn", fullEn: "University of Connecticut", city: "Storrs", state: "CT", type: "公立", lat: 41.8077, lng: -72.2540, url: "https://uconn.edu" },
-    wpi: { nameCn: "伍斯特理工学院", shortEn: "WPI", fullEn: "Worcester Polytechnic Institute", city: "Worcester", state: "MA", type: "私立", lat: 42.2746, lng: -71.8063, url: "https://www.wpi.edu" },
-    clemson: { nameCn: "克莱姆森大学", shortEn: "Clemson", fullEn: "Clemson University", city: "Clemson", state: "SC", type: "公立", lat: 34.6768, lng: -82.8374, url: "https://www.clemson.edu" },
-    mines: { nameCn: "科罗拉多矿业学院", shortEn: "Colorado Mines", fullEn: "Colorado School of Mines", city: "Golden", state: "CO", type: "公立", lat: 39.7510, lng: -105.2226, url: "https://www.mines.edu" },
-    drexel: { nameCn: "德雷塞尔大学", shortEn: "Drexel", fullEn: "Drexel University", city: "Philadelphia", state: "PA", type: "私立", lat: 39.9566, lng: -75.1899, url: "https://drexel.edu" },
-    pepperdine: { nameCn: "佩珀代因大学", shortEn: "Pepperdine", fullEn: "Pepperdine University", city: "Malibu", state: "CA", type: "私立", lat: 34.0416, lng: -118.7096, url: "https://www.pepperdine.edu" },
-    ucr: { nameCn: "加州大学河滨分校", shortEn: "UCR", fullEn: "University of California, Riverside", city: "Riverside", state: "CA", type: "公立", lat: 33.9737, lng: -117.3281, url: "https://www.ucr.edu" },
-    fordham: { nameCn: "福特汉姆大学", shortEn: "Fordham", fullEn: "Fordham University", city: "New York", state: "NY", type: "私立", lat: 40.8620, lng: -73.8857, url: "https://www.fordham.edu" },
-    njit: { nameCn: "新泽西理工学院", shortEn: "NJIT", fullEn: "New Jersey Institute of Technology", city: "Newark", state: "NJ", type: "公立", lat: 40.7424, lng: -74.1784, url: "https://www.njit.edu" },
-    smu: { nameCn: "南卫理公会大学", shortEn: "SMU", fullEn: "Southern Methodist University", city: "Dallas", state: "TX", type: "私立", lat: 32.8412, lng: -96.7845, url: "https://www.smu.edu" },
-    buffalo: { nameCn: "纽约州立大学水牛城分校", shortEn: "UB", fullEn: "University at Buffalo-SUNY", city: "Buffalo", state: "NY", type: "公立", lat: 43.0008, lng: -78.7890, url: "https://www.buffalo.edu" },
-    udel: { nameCn: "特拉华大学", shortEn: "UD", fullEn: "University of Delaware", city: "Newark", state: "DE", type: "公立", lat: 39.6780, lng: -75.7506, url: "https://www.udel.edu" },
-    baylor: { nameCn: "贝勒大学", shortEn: "Baylor", fullEn: "Baylor University", city: "Waco", state: "TX", type: "私立", lat: 31.5497, lng: -97.1143, url: "https://www.baylor.edu" },
-    gonzaga: { nameCn: "贡萨加大学", shortEn: "Gonzaga", fullEn: "Gonzaga University", city: "Spokane", state: "WA", type: "私立", lat: 47.6672, lng: -117.4024, url: "https://www.gonzaga.edu" },
-    marquette: { nameCn: "马凯特大学", shortEn: "Marquette", fullEn: "Marquette University", city: "Milwaukee", state: "WI", type: "私立", lat: 43.0387, lng: -87.9298, url: "https://www.marquette.edu" },
-    tcu: { nameCn: "德克萨斯基督教大学", shortEn: "TCU", fullEn: "Texas Christian University", city: "Fort Worth", state: "TX", type: "私立", lat: 32.7093, lng: -97.3628, url: "https://www.tcu.edu" },
-    yeshiva: { nameCn: "叶史瓦大学", shortEn: "Yeshiva", fullEn: "Yeshiva University", city: "New York", state: "NY", type: "私立", lat: 40.8506, lng: -73.9293, url: "https://www.yu.edu" },
-    american: { nameCn: "美利坚大学", shortEn: "American", fullEn: "American University", city: "Washington", state: "D.C.", type: "私立", lat: 38.9375, lng: -77.0868, url: "https://www.american.edu" },
-    rit: { nameCn: "罗切斯特理工学院", shortEn: "RIT", fullEn: "Rochester Institute of Technology", city: "Rochester", state: "NY", type: "私立", lat: 43.0848, lng: -77.6715, url: "https://www.rit.edu" },
-    rutgers_camden: { nameCn: "罗格斯大学卡姆登分校", shortEn: "Rutgers-Camden", fullEn: "Rutgers University-Camden", city: "Camden", state: "NJ", type: "公立", lat: 39.9482, lng: -75.1228, url: "https://camden.rutgers.edu" },
-    uic: { nameCn: "伊利诺伊大学芝加哥分校", shortEn: "UIC", fullEn: "University of Illinois Chicago", city: "Chicago", state: "IL", type: "公立", lat: 41.8708, lng: -87.6505, url: "https://www.uic.edu" },
-    mizzou: { nameCn: "密苏里大学", shortEn: "Mizzou", fullEn: "University of Missouri", city: "Columbia", state: "MO", type: "公立", lat: 38.9404, lng: -92.3277, url: "https://missouri.edu" },
-    auburn: { nameCn: "奥本大学", shortEn: "Auburn", fullEn: "Auburn University", city: "Auburn", state: "AL", type: "公立", lat: 32.5934, lng: -85.4952, url: "https://www.auburn.edu" },
-    chapman: { nameCn: "查普曼大学", shortEn: "Chapman", fullEn: "Chapman University", city: "Orange", state: "CA", type: "私立", lat: 33.7929, lng: -117.8515, url: "https://www.chapman.edu" },
-    creighton: { nameCn: "克赖顿大学", shortEn: "Creighton", fullEn: "Creighton University", city: "Omaha", state: "NE", type: "私立", lat: 41.2647, lng: -95.9462, url: "https://www.creighton.edu" },
-    elon: { nameCn: "伊隆大学", shortEn: "Elon", fullEn: "Elon University", city: "Elon", state: "NC", type: "私立", lat: 36.1032, lng: -79.5015, url: "https://www.elon.edu" },
-    fiu: { nameCn: "佛罗里达国际大学", shortEn: "FIU", fullEn: "Florida International University", city: "Miami", state: "FL", type: "公立", lat: 25.7574, lng: -80.3733, url: "https://www.fiu.edu" },
-    slu: { nameCn: "圣路易斯大学", shortEn: "SLU", fullEn: "Saint Louis University", city: "St. Louis", state: "MO", type: "私立", lat: 38.6368, lng: -90.2340, url: "https://www.slu.edu" },
-    uiowa: { nameCn: "爱荷华大学", shortEn: "UIowa", fullEn: "University of Iowa", city: "Iowa City", state: "IA", type: "公立", lat: 41.6627, lng: -91.5549, url: "https://uiowa.edu" },
-    usd: { nameCn: "圣地亚哥大学", shortEn: "USD", fullEn: "University of San Diego", city: "San Diego", state: "CA", type: "私立", lat: 32.7719, lng: -117.1882, url: "https://www.sandiego.edu" },
-    usf: { nameCn: "南佛罗里达大学", shortEn: "USF", fullEn: "University of South Florida", city: "Tampa", state: "FL", type: "公立", lat: 28.0587, lng: -82.4139, url: "https://www.usf.edu" },
-
-    // 额外法学院及本科专业特色院校
-    alabama: { nameCn: "阿拉巴马大学", shortEn: "Alabama", fullEn: "University of Alabama", city: "Tuscaloosa", state: "AL", type: "公立", lat: 33.2140, lng: -87.5391, url: "https://www.ua.edu" },
-    wlu: { nameCn: "华盛顿与李大学", shortEn: "Washington & Lee", fullEn: "Washington and Lee University", city: "Lexington", state: "VA", type: "私立", lat: 37.7867, lng: -79.4451, url: "https://www.wlu.edu" },
-    asu: { nameCn: "亚利桑那州立大学", shortEn: "ASU", fullEn: "Arizona State University", city: "Tempe", state: "AZ", type: "公立", lat: 33.4242, lng: -111.9281, url: "https://www.asu.edu" },
-    byu: { nameCn: "杨百翰大学", shortEn: "BYU", fullEn: "Brigham Young University", city: "Provo", state: "UT", type: "私立", lat: 40.2518, lng: -111.6493, url: "https://www.byu.edu" },
-    gmu: { nameCn: "乔治梅森大学", shortEn: "George Mason", fullEn: "George Mason University", city: "Fairfax", state: "VA", type: "公立", lat: 38.8315, lng: -77.3117, url: "https://www.gmu.edu" },
-    colorado: { nameCn: "科罗拉多大学博尔德分校", shortEn: "CU Boulder", fullEn: "University of Colorado Boulder", city: "Boulder", state: "CO", type: "公立", lat: 40.0076, lng: -105.2659, url: "https://www.colorado.edu" },
-    temple: { nameCn: "天普大学", shortEn: "Temple", fullEn: "Temple University", city: "Philadelphia", state: "PA", type: "公立", lat: 39.9812, lng: -75.1554, url: "https://www.temple.edu" },
-    brooklaw: { nameCn: "布鲁克林法学院", shortEn: "Brooklyn Law", fullEn: "Brooklyn Law School", city: "Brooklyn", state: "NY", type: "私立", lat: 40.6926, lng: -73.9901, url: "https://www.brooklaw.edu" },
-    gsu: { nameCn: "佐治亚州立大学", shortEn: "Georgia State", fullEn: "Georgia State University", city: "Atlanta", state: "GA", type: "公立", lat: 33.7530, lng: -84.3863, url: "https://www.gsu.edu" },
-    babson: { nameCn: "巴布森学院", shortEn: "Babson", fullEn: "Babson College", city: "Wellesley", state: "MA", type: "私立", lat: 42.2994, lng: -71.2656, url: "https://www.babson.edu" },
-    arizona: { nameCn: "亚利桑那大学", shortEn: "UArizona", fullEn: "University of Arizona", city: "Tucson", state: "AZ", type: "公立", lat: 32.2319, lng: -110.9501, url: "https://www.arizona.edu" },
-    utah: { nameCn: "犹他大学", shortEn: "U of Utah", fullEn: "University of Utah", city: "Salt Lake City", state: "UT", type: "公立", lat: 40.7649, lng: -111.8421, url: "https://www.utah.edu" },
-    uthscsa: { nameCn: "德州大学圣安东尼奥健康科学中心", shortEn: "UT Health SA", fullEn: "UT Health San Antonio", city: "San Antonio", state: "TX", type: "公立", lat: 29.5078, lng: -98.5756, url: "https://www.uthscsa.edu" },
-    uab: { nameCn: "阿拉巴马大学伯明翰分校", shortEn: "UAB", fullEn: "University of Alabama at Birmingham", city: "Birmingham", state: "AL", type: "公立", lat: 33.5021, lng: -86.8064, url: "https://www.uab.edu" }
-};
-
-// =========================================================================
-// 2. 全部 8 大榜单数据配置（综合大学 Top 100 + 法学院 Top 50+ + 6 个本科专业大类）
-// =========================================================================
-const RANKING_BOARDS = {
-    national: {
-        key: "national",
-        icon: "🏛️",
-        label: "综合大学 Top 100",
-        shortLabel: "综排",
-        title: "2027 U.S. News 全美综合性大学排名（Top 100）",
-        hasT14: false,
-        has51to100: true,
-        items: [
-            { uid: "mit", rank: 1, prev: 2 },
-            { uid: "princeton", rank: 2, prev: 1 },
-            { uid: "harvard", rank: 3, prev: 3 },
-            { uid: "yale", rank: 4, prev: 4 },
-            { uid: "caltech", rank: 5, prev: 11 },
-            { uid: "stanford", rank: 5, prev: 4 },
-            { uid: "upenn", rank: 7, prev: 7 },
-            { uid: "duke", rank: 8, prev: 7 },
-            { uid: "uchicago", rank: 9, prev: 6 },
-            { uid: "jhu", rank: 9, prev: 7 },
-            { uid: "northwestern", rank: 9, prev: 7 },
-            { uid: "columbia", rank: 12, prev: 15 },
-            { uid: "dartmouth", rank: 12, prev: 13 },
-            { uid: "cmu", rank: 14, prev: 20 },
-            { uid: "cornell", rank: 14, prev: 12 },
-            { uid: "brown", rank: 16, prev: 13 },
-            { uid: "rice", rank: 16, prev: 17 },
-            { uid: "vanderbilt", rank: 16, prev: 17 },
-            { uid: "washu", rank: 16, prev: 20 },
-            { uid: "ucb", rank: 20, prev: 15 },
-            { uid: "ucla", rank: 20, prev: 17 },
-            { uid: "notredame", rank: 20, prev: 20 },
-            { uid: "emory", rank: 23, prev: 24 },
-            { uid: "georgetown", rank: 23, prev: 24 },
-            { uid: "umich", rank: 25, prev: 20 },
-            { uid: "uva", rank: 26, prev: 26 },
-            { uid: "unc", rank: 27, prev: 26 },
-            { uid: "usc", rank: 27, prev: 28 },
-            { uid: "gatech", rank: 29, prev: 32 },
-            { uid: "ucsd", rank: 29, prev: 29 },
-            { uid: "bc", rank: 31, prev: 36 },
-            { uid: "nyu", rank: 31, prev: 32 },
-            { uid: "tufts", rank: 31, prev: 36 },
-            { uid: "bu", rank: 34, prev: 42 },
-            { uid: "ucdavis", rank: 34, prev: 32 },
-            { uid: "uci", rank: 34, prev: 32 },
-            { uid: "uf", rank: 34, prev: 30 },
-            { uid: "uiuc", rank: 34, prev: 36 },
-            { uid: "utaustin", rank: 34, prev: 30 },
-            { uid: "wisc", rank: 34, prev: 36 },
-            { uid: "wakeforest", rank: 34, prev: 51 },
-            { uid: "neu", rank: 42, prev: 46 },
-            { uid: "villanova", rank: 42, prev: 57 },
-            { uid: "cwru", rank: 44, prev: 51 },
-            { uid: "lehigh", rank: 44, prev: 46 },
-            { uid: "osu", rank: 44, prev: 41 },
-            { uid: "rutgers", rank: 44, prev: 42 },
-            { uid: "ucsb", rank: 44, prev: 40 },
-            { uid: "umd", rank: 49, prev: 42 },
-            { uid: "rochester", rank: 49, prev: 46 },
-            { uid: "uw", rank: 49, prev: 42 },
-            { uid: "uga", rank: 52, prev: 46 },
-            { uid: "vt", rank: 52, prev: 51 },
-            { uid: "wm", rank: 52, prev: 51 },
-            { uid: "psu", rank: 55, prev: 59 },
-            { uid: "purdue", rank: 55, prev: 46 },
-            { uid: "scu", rank: 55, prev: 59 },
-            { uid: "umiami", rank: 55, prev: 64 },
-            { uid: "brandeis", rank: 59, prev: 69 },
-            { uid: "fsu", rank: 59, prev: 51 },
-            { uid: "gwu", rank: 59, prev: 59 },
-            { uid: "stevens", rank: 59, prev: 80 },
-            { uid: "stonybrook", rank: 59, prev: 59 },
-            { uid: "tamu", rank: 59, prev: 51 },
-            { uid: "tulane", rank: 59, prev: 69 },
-            { uid: "umass", rank: 59, prev: 64 },
-            { uid: "umn", rank: 59, prev: 59 },
-            { uid: "pitt", rank: 59, prev: 69 },
-            { uid: "msu", rank: 69, prev: 64 },
-            { uid: "rpi", rank: 69, prev: 64 },
-            { uid: "ucmerced", rank: 69, prev: 57 },
-            { uid: "syracuse", rank: 72, prev: 75 },
-            { uid: "binghamton", rank: 73, prev: 73 },
-            { uid: "howard", rank: 73, prev: 88 },
-            { uid: "iu", rank: 73, prev: 73 },
-            { uid: "ncsu", rank: 73, prev: 64 },
-            { uid: "rutgers_newark", rank: 73, prev: 75 },
-            { uid: "uconn", rank: 73, prev: 69 },
-            { uid: "wpi", rank: 73, prev: 84 },
-            { uid: "clemson", rank: 80, prev: 75 },
-            { uid: "mines", rank: 80, prev: 80 },
-            { uid: "drexel", rank: 80, prev: 80 },
-            { uid: "pepperdine", rank: 80, prev: 84 },
-            { uid: "ucr", rank: 80, prev: 75 },
-            { uid: "fordham", rank: 85, prev: 97 },
-            { uid: "njit", rank: 85, prev: 80 },
-            { uid: "smu", rank: 85, prev: 88 },
-            { uid: "buffalo", rank: 85, prev: 75 },
-            { uid: "udel", rank: 85, prev: 88 },
-            { uid: "baylor", rank: 90, prev: 88 },
-            { uid: "gonzaga", rank: 90, prev: 102 },
-            { uid: "marquette", rank: 90, prev: 88 },
-            { uid: "tcu", rank: 90, prev: 97 },
-            { uid: "yeshiva", rank: 90, prev: 84 },
-            { uid: "american", rank: 95, prev: 88 },
-            { uid: "rit", rank: 95, prev: 88 },
-            { uid: "rutgers_camden", rank: 95, prev: 97 },
-            { uid: "uic", rank: 95, prev: 84 },
-            { uid: "mizzou", rank: 95, prev: 102 },
-            { uid: "auburn", rank: 100, prev: 102 },
-            { uid: "chapman", rank: 100, prev: 110 },
-            { uid: "creighton", rank: 100, prev: 117 },
-            { uid: "elon", rank: 100, prev: 117 },
-            { uid: "fiu", rank: 100, prev: 97 },
-            { uid: "slu", rank: 100, prev: 102 },
-            { uid: "uiowa", rank: 100, prev: 102 },
-            { uid: "usd", rank: 100, prev: 110 },
-            { uid: "usf", rank: 100, prev: 88 }
-        ]
-    },
-
-    law: {
-        key: "law",
-        icon: "⚖️",
-        label: "法学院 Top 50+",
-        shortLabel: "法学院",
-        title: "U.S. News 美国最佳法学院排名（含传统 T14）",
-        hasT14: true,
-        has51to100: false,
-        items: [
-            { uid: "yale", rank: 1, prev: 1, nameCn: "耶鲁大学法学院", shortEn: "Yale Law", fullEn: "Yale Law School", url: "https://law.yale.edu" },
-            { uid: "stanford", rank: 1, prev: 1, nameCn: "斯坦福大学法学院", shortEn: "Stanford Law", fullEn: "Stanford Law School", url: "https://law.stanford.edu" },
-            { uid: "uchicago", rank: 3, prev: 3, nameCn: "芝加哥大学法学院", shortEn: "UChicago Law", fullEn: "University of Chicago Law School", url: "https://www.law.uchicago.edu" },
-            { uid: "harvard", rank: 4, prev: 4, nameCn: "哈佛大学法学院", shortEn: "Harvard Law", fullEn: "Harvard Law School", url: "https://hls.harvard.edu" },
-            { uid: "duke", rank: 4, prev: 4, nameCn: "杜克大学法学院", shortEn: "Duke Law", fullEn: "Duke University School of Law", url: "https://law.duke.edu" },
-            { uid: "upenn", rank: 4, prev: 4, nameCn: "宾夕法尼亚大学凯里法学院", shortEn: "UPenn Carey Law", fullEn: "University of Pennsylvania Carey Law School", url: "https://www.law.upenn.edu" },
-            { uid: "uva", rank: 4, prev: 4, nameCn: "弗吉尼亚大学法学院", shortEn: "UVA Law", fullEn: "University of Virginia School of Law", url: "https://www.law.virginia.edu" },
-            { uid: "columbia", rank: 8, prev: 8, nameCn: "哥伦比亚大学法学院", shortEn: "Columbia Law", fullEn: "Columbia Law School", url: "https://www.law.columbia.edu" },
-            { uid: "nyu", rank: 9, prev: 9, nameCn: "纽约大学法学院", shortEn: "NYU Law", fullEn: "New York University School of Law", url: "https://www.law.nyu.edu" },
-            { uid: "northwestern", rank: 9, prev: 9, nameCn: "西北大学普利兹克法学院", shortEn: "Northwestern Law", fullEn: "Northwestern Pritzker School of Law", url: "https://www.law.northwestern.edu" },
-            { uid: "umich", rank: 9, prev: 10, nameCn: "密歇根大学法学院", shortEn: "Michigan Law", fullEn: "University of Michigan Law School", url: "https://michigan.law.umich.edu" },
-            { uid: "ucb", rank: 12, prev: 12, nameCn: "加州大学伯克利分校法学院", shortEn: "Berkeley Law", fullEn: "UC Berkeley School of Law", url: "https://www.law.berkeley.edu" },
-            { uid: "ucla", rank: 13, prev: 13, nameCn: "加州大学洛杉矶分校法学院", shortEn: "UCLA Law", fullEn: "UCLA School of Law", url: "https://law.ucla.edu" },
-            { uid: "cornell", rank: 14, prev: 14, nameCn: "康奈尔大学法学院", shortEn: "Cornell Law", fullEn: "Cornell Law School", url: "https://www.lawschool.cornell.edu" },
-            { uid: "georgetown", rank: 14, prev: 14, nameCn: "乔治城大学法律中心", shortEn: "Georgetown Law", fullEn: "Georgetown University Law Center", url: "https://www.law.georgetown.edu" },
-            { uid: "washu", rank: 14, prev: 16, nameCn: "圣路易斯华盛顿大学法学院", shortEn: "WashU Law", fullEn: "Washington University School of Law", url: "https://law.washu.edu" },
-            { uid: "utaustin", rank: 14, prev: 16, nameCn: "德克萨斯大学奥斯汀分校法学院", shortEn: "Texas Law", fullEn: "University of Texas at Austin School of Law", url: "https://law.utexas.edu" },
-            { uid: "vanderbilt", rank: 18, prev: 19, nameCn: "范德堡大学法学院", shortEn: "Vanderbilt Law", fullEn: "Vanderbilt University Law School", url: "https://law.vanderbilt.edu" },
-            { uid: "uga", rank: 19, prev: 20, nameCn: "佐治亚大学法学院", shortEn: "Georgia Law", fullEn: "University of Georgia School of Law", url: "https://www.law.uga.edu" },
-            { uid: "notredame", rank: 20, prev: 20, nameCn: "圣母大学法学院", shortEn: "Notre Dame Law", fullEn: "Notre Dame Law School", url: "https://law.nd.edu" },
-            { uid: "unc", rank: 20, prev: 20, nameCn: "北卡罗来纳大学教堂山分校法学院", shortEn: "UNC Law", fullEn: "University of North Carolina School of Law", url: "https://law.unc.edu" },
-            { uid: "usc", rank: 20, prev: 16, nameCn: "南加州大学古尔德法学院", shortEn: "USC Gould", fullEn: "USC Gould School of Law", url: "https://gould.usc.edu" },
-            { uid: "umn", rank: 20, prev: 16, nameCn: "明尼苏达大学法学院", shortEn: "Minnesota Law", fullEn: "University of Minnesota Law School", url: "https://law.umn.edu" },
-            { uid: "bu", rank: 24, prev: 24, nameCn: "波士顿大学法学院", shortEn: "BU Law", fullEn: "Boston University School of Law", url: "https://www.bu.edu/law" },
-            { uid: "uf", rank: 24, prev: 28, nameCn: "佛罗里达大学莱文法学院", shortEn: "UF Levin Law", fullEn: "University of Florida Levin College of Law", url: "https://www.law.ufl.edu" },
-            { uid: "osu", rank: 26, prev: 22, nameCn: "俄亥俄州立大学莫里茨法学院", shortEn: "Ohio State Moritz", fullEn: "Ohio State University Moritz College of Law", url: "https://moritzlaw.osu.edu" },
-            { uid: "bc", rank: 27, prev: 28, nameCn: "波士顿学院法学院", shortEn: "BC Law", fullEn: "Boston College Law School", url: "https://www.bc.edu/law" },
-            { uid: "gwu", rank: 27, prev: 31, nameCn: "乔治华盛顿大学法学院", shortEn: "GW Law", fullEn: "George Washington University Law School", url: "https://www.law.gwu.edu" },
-            { uid: "alabama", rank: 29, prev: 36, nameCn: "阿拉巴马大学法学院", shortEn: "Alabama Law", fullEn: "University of Alabama School of Law", url: "https://www.law.ua.edu" },
-            { uid: "fordham", rank: 30, prev: 33, nameCn: "福特汉姆大学法学院", shortEn: "Fordham Law", fullEn: "Fordham University School of Law", url: "https://www.fordham.edu/law" },
-            { uid: "emory", rank: 30, prev: 36, nameCn: "埃默里大学法学院", shortEn: "Emory Law", fullEn: "Emory University School of Law", url: "https://law.emory.edu" },
-            { uid: "wakeforest", rank: 30, prev: 22, nameCn: "维克森林大学法学院", shortEn: "Wake Forest Law", fullEn: "Wake Forest University School of Law", url: "https://law.wfu.edu" },
-            { uid: "wlu", rank: 30, prev: 33, nameCn: "华盛顿与李大学法学院", shortEn: "W&L Law", fullEn: "Washington and Lee University School of Law", url: "https://law.wlu.edu" },
-            { uid: "asu", rank: 34, prev: 36, nameCn: "亚利桑那州立大学奥康纳法学院", shortEn: "ASU Law", fullEn: "Arizona State University Sandra Day O'Connor College of Law", url: "https://law.asu.edu" },
-            { uid: "byu", rank: 34, prev: 28, nameCn: "杨百翰大学克拉克法学院", shortEn: "BYU Law", fullEn: "Brigham Young University J. Reuben Clark Law School", url: "https://law.byu.edu" },
-            { uid: "uiuc", rank: 36, prev: 36, nameCn: "伊利诺伊大学厄巴纳-香槟分校法学院", shortEn: "Illinois Law", fullEn: "University of Illinois College of Law", url: "https://law.illinois.edu" },
-            { uid: "wisc", rank: 36, prev: 31, nameCn: "威斯康星大学麦迪逊分校法学院", shortEn: "Wisconsin Law", fullEn: "University of Wisconsin Law School", url: "https://law.wisc.edu" },
-            { uid: "iu", rank: 38, prev: 45, nameCn: "印第安纳大学摩利尔法学院", shortEn: "Indiana Maurer", fullEn: "Indiana University Maurer School of Law", url: "https://law.indiana.edu" },
-            { uid: "uiowa", rank: 38, prev: 36, nameCn: "爱荷华大学法学院", shortEn: "Iowa Law", fullEn: "University of Iowa College of Law", url: "https://law.uiowa.edu" },
-            { uid: "wm", rank: 38, prev: 33, nameCn: "威廉玛丽法学院", shortEn: "William & Mary Law", fullEn: "William & Mary Law School", url: "https://law.wm.edu" },
-            { uid: "gmu", rank: 41, prev: 28, nameCn: "乔治梅森大学斯卡利亚法学院", shortEn: "GMU Scalia Law", fullEn: "George Mason University Antonin Scalia Law School", url: "https://www.law.gmu.edu" },
-            { uid: "tamu", rank: 41, prev: 26, nameCn: "德克萨斯农工大学法学院", shortEn: "Texas A&M Law", fullEn: "Texas A&M University School of Law", url: "https://law.tamu.edu" },
-            { uid: "uci", rank: 41, prev: 42, nameCn: "加州大学尔湾分校法学院", shortEn: "UCI Law", fullEn: "UC Irvine School of Law", url: "https://www.law.uci.edu" },
-            { uid: "smu", rank: 44, prev: 42, nameCn: "南卫理公会大学戴德曼法学院", shortEn: "SMU Dedman", fullEn: "SMU Dedman School of Law", url: "https://www.smu.edu/law" },
-            { uid: "pepperdine", rank: 45, prev: 49, nameCn: "佩珀代因大学卡鲁索法学院", shortEn: "Pepperdine Law", fullEn: "Pepperdine Caruso School of Law", url: "https://law.pepperdine.edu" },
-            { uid: "villanova", rank: 45, prev: 49, nameCn: "维拉诺瓦大学查尔斯威格法学院", shortEn: "Villanova Law", fullEn: "Villanova University Charles Widger School of Law", url: "https://www1.villanova.edu/university/law.html" },
-            { uid: "colorado", rank: 47, prev: 45, nameCn: "科罗拉多大学博尔德分校法学院", shortEn: "Colorado Law", fullEn: "University of Colorado Law School", url: "https://www.colorado.edu/law" },
-            { uid: "fsu", rank: 48, prev: 48, nameCn: "佛罗里达州立大学法学院", shortEn: "FSU Law", fullEn: "Florida State University College of Law", url: "https://law.fsu.edu" },
-            { uid: "temple", rank: 48, prev: 55, nameCn: "天普大学比斯利法学院", shortEn: "Temple Law", fullEn: "Temple University Beasley School of Law", url: "https://law.temple.edu" },
-            { uid: "baylor", rank: 50, prev: 45, nameCn: "贝勒大学法学院", shortEn: "Baylor Law", fullEn: "Baylor University School of Law", url: "https://law.baylor.edu" },
-            { uid: "brooklaw", rank: 50, prev: 55, nameCn: "布鲁克林法学院", shortEn: "Brooklyn Law", fullEn: "Brooklyn Law School", url: "https://www.brooklaw.edu" },
-            { uid: "uw", rank: 50, prev: 45, nameCn: "华盛顿大学法学院", shortEn: "UW Law", fullEn: "University of Washington School of Law", url: "https://www.law.uw.edu" },
-            { uid: "gsu", rank: 50, prev: 55, nameCn: "佐治亚州立大学法学院", shortEn: "Georgia State Law", fullEn: "Georgia State University College of Law", url: "https://law.gsu.edu" }
-        ]
-    },
-
-    cs: {
-        key: "cs",
-        icon: "💻",
-        label: "本科计算机科学 (CS)",
-        shortLabel: "本科CS",
-        title: "U.S. News 美国最佳本科计算机科学（CS）排名",
-        hasT14: false,
-        has51to100: false,
-        items: [
-            { uid: "stanford", rank: 1, prev: 2 },
-            { uid: "cmu", rank: 2, prev: 1 },
-            { uid: "mit", rank: 2, prev: 1 },
-            { uid: "ucb", rank: 2, prev: 1 },
-            { uid: "uiuc", rank: 5, prev: 5 },
-            { uid: "princeton", rank: 5, prev: 5 },
-            { uid: "cornell", rank: 7, prev: 7 },
-            { uid: "gatech", rank: 7, prev: 7 },
-            { uid: "uw", rank: 7, prev: 7 },
-            { uid: "caltech", rank: 10, prev: 10 },
-            { uid: "umich", rank: 10, prev: 10 },
-            { uid: "utaustin", rank: 10, prev: 10 },
-            { uid: "columbia", rank: 13, prev: 13 },
-            { uid: "harvard", rank: 13, prev: 13 },
-            { uid: "ucla", rank: 13, prev: 13 },
-            { uid: "ucsd", rank: 13, prev: 13 },
-            { uid: "purdue", rank: 17, prev: 16 },
-            { uid: "umd", rank: 17, prev: 16 },
-            { uid: "upenn", rank: 17, prev: 16 },
-            { uid: "wisc", rank: 17, prev: 16 },
-            { uid: "duke", rank: 21, prev: 21 },
-            { uid: "jhu", rank: 21, prev: 21 },
-            { uid: "usc", rank: 21, prev: 21 },
-            { uid: "yale", rank: 21, prev: 21 },
-            { uid: "brown", rank: 25, prev: 25 },
-            { uid: "northwestern", rank: 25, prev: 25 },
-            { uid: "rice", rank: 25, prev: 25 },
-            { uid: "uci", rank: 25, prev: 27 },
-            { uid: "unc", rank: 25, prev: 27 },
-            { uid: "umass", rank: 30, prev: 31 },
-            { uid: "uva", rank: 30, prev: 31 },
-            { uid: "nyu", rank: 32, prev: 31 },
-            { uid: "ucdavis", rank: 32, prev: 34 },
-            { uid: "ucsb", rank: 32, prev: 34 },
-            { uid: "vt", rank: 32, prev: 34 },
-            { uid: "neu", rank: 36, prev: 38 },
-            { uid: "osu", rank: 36, prev: 34 },
-            { uid: "tamu", rank: 36, prev: 38 }
-        ]
-    },
-
-    engineering: {
-        key: "engineering",
-        icon: "⚙️",
-        label: "本科工程 (Engineering)",
-        shortLabel: "本科工程",
-        title: "U.S. News 美国最佳本科工程学院排名",
-        hasT14: false,
-        has51to100: false,
-        items: [
-            { uid: "mit", rank: 1, prev: 1 },
-            { uid: "stanford", rank: 2, prev: 2 },
-            { uid: "gatech", rank: 3, prev: 3 },
-            { uid: "ucb", rank: 3, prev: 3 },
-            { uid: "caltech", rank: 5, prev: 5 },
-            { uid: "umich", rank: 6, prev: 6 },
-            { uid: "cmu", rank: 7, prev: 7 },
-            { uid: "purdue", rank: 8, prev: 8 },
-            { uid: "uiuc", rank: 8, prev: 7 },
-            { uid: "cornell", rank: 10, prev: 10 },
-            { uid: "utaustin", rank: 10, prev: 10 },
-            { uid: "tamu", rank: 12, prev: 12 },
-            { uid: "princeton", rank: 13, prev: 13 },
-            { uid: "jhu", rank: 14, prev: 14 },
-            { uid: "northwestern", rank: 14, prev: 14 },
-            { uid: "ucla", rank: 16, prev: 16 },
-            { uid: "vt", rank: 16, prev: 16 },
-            { uid: "wisc", rank: 16, prev: 16 },
-            { uid: "columbia", rank: 19, prev: 19 },
-            { uid: "duke", rank: 19, prev: 19 },
-            { uid: "ucsd", rank: 19, prev: 19 },
-            { uid: "upenn", rank: 19, prev: 19 },
-            { uid: "uw", rank: 19, prev: 19 },
-            { uid: "rice", rank: 24, prev: 24 },
-            { uid: "umd", rank: 24, prev: 24 },
-            { uid: "ncsu", rank: 26, prev: 27 },
-            { uid: "osu", rank: 26, prev: 27 },
-            { uid: "psu", rank: 26, prev: 24 },
-            { uid: "harvard", rank: 29, prev: 27 },
-            { uid: "usc", rank: 29, prev: 27 },
-            { uid: "colorado", rank: 31, prev: 31 },
-            { uid: "ucdavis", rank: 31, prev: 31 },
-            { uid: "uf", rank: 31, prev: 34 },
-            { uid: "umn", rank: 31, prev: 31 },
-            { uid: "uva", rank: 31, prev: 34 },
-            { uid: "uci", rank: 36, prev: 34 },
-            { uid: "ucsb", rank: 36, prev: 34 }
-        ]
-    },
-
-    business: {
-        key: "business",
-        icon: "📈",
-        label: "本科商科 (Business)",
-        shortLabel: "本科商科",
-        title: "U.S. News 美国最佳本科商学院排名",
-        hasT14: false,
-        has51to100: false,
-        items: [
-            { uid: "upenn", rank: 1, prev: 1, nameCn: "宾夕法尼亚大学沃顿商学院", shortEn: "UPenn Wharton", fullEn: "University of Pennsylvania (Wharton)", url: "https://undergrad.wharton.upenn.edu" },
-            { uid: "mit", rank: 2, prev: 2, nameCn: "麻省理工学院斯隆管理学院", shortEn: "MIT Sloan", fullEn: "Massachusetts Institute of Technology (Sloan)", url: "https://mitsloan.mit.edu/undergrad" },
-            { uid: "ucb", rank: 2, prev: 2, nameCn: "加州大学伯克利分校哈斯商学院", shortEn: "UC Berkeley Haas", fullEn: "University of California, Berkeley (Haas)", url: "https://haas.berkeley.edu/undergrad" },
-            { uid: "umich", rank: 4, prev: 4, nameCn: "密歇根大学罗斯商学院", shortEn: "Michigan Ross", fullEn: "University of Michigan-Ann Arbor (Ross)", url: "https://michiganross.umich.edu/undergraduate/bba" },
-            { uid: "nyu", rank: 5, prev: 5, nameCn: "纽约大学斯特恩商学院", shortEn: "NYU Stern", fullEn: "New York University (Stern)", url: "https://www.stern.nyu.edu/programs-admissions/undergraduate" },
-            { uid: "utaustin", rank: 5, prev: 5, nameCn: "德克萨斯大学麦库姆斯商学院", shortEn: "UT Austin McCombs", fullEn: "University of Texas at Austin (McCombs)", url: "https://www.mccombs.utexas.edu/undergraduate" },
-            { uid: "cmu", rank: 7, prev: 7, nameCn: "卡内基梅隆大学泰珀商学院", shortEn: "CMU Tepper", fullEn: "Carnegie Mellon University (Tepper)", url: "https://www.cmu.edu/tepper/programs/undergraduate-business" },
-            { uid: "cornell", rank: 8, prev: 8, nameCn: "康奈尔大学戴森应用经济管理学院", shortEn: "Cornell Dyson", fullEn: "Cornell University (Dyson)", url: "https://dyson.cornell.edu" },
-            { uid: "iu", rank: 8, prev: 8, nameCn: "印第安纳大学凯莱商学院", shortEn: "Indiana Kelley", fullEn: "Indiana University Bloomington (Kelley)", url: "https://kelley.iu.edu/programs/undergrad" },
-            { uid: "unc", rank: 8, prev: 8, nameCn: "北卡罗来纳大学凯南-弗拉格勒商学院", shortEn: "UNC Kenan-Flagler", fullEn: "University of North Carolina at Chapel Hill (Kenan-Flagler)", url: "https://www.kenan-flagler.unc.edu/programs/undergraduate-business" },
-            { uid: "usc", rank: 8, prev: 11, nameCn: "南加州大学马歇尔商学院", shortEn: "USC Marshall", fullEn: "University of Southern California (Marshall)", url: "https://www.marshall.usc.edu/programs/undergraduate-programs" },
-            { uid: "uva", rank: 8, prev: 11, nameCn: "弗吉尼亚大学麦金太尔商学院", shortEn: "UVA McIntire", fullEn: "University of Virginia (McIntire)", url: "https://www.commerce.virginia.edu" },
-            { uid: "notredame", rank: 13, prev: 11, nameCn: "圣母大学门多萨商学院", shortEn: "Notre Dame Mendoza", fullEn: "University of Notre Dame (Mendoza)", url: "https://mendoza.nd.edu/undergraduate" },
-            { uid: "washu", rank: 13, prev: 14, nameCn: "圣路易斯华盛顿大学奥林商学院", shortEn: "WashU Olin", fullEn: "Washington University in St. Louis (Olin)", url: "https://olin.wustl.edu" },
-            { uid: "emory", rank: 15, prev: 14, nameCn: "埃默里大学戈伊苏埃塔商学院", shortEn: "Emory Goizueta", fullEn: "Emory University (Goizueta)", url: "https://goizueta.emory.edu/undergraduate-business-degree" },
-            { uid: "georgetown", rank: 15, prev: 14, nameCn: "乔治城大学麦克唐纳商学院", shortEn: "Georgetown McDonough", fullEn: "Georgetown University (McDonough)", url: "https://msb.georgetown.edu/undergraduate" },
-            { uid: "gatech", rank: 17, prev: 18, nameCn: "佐治亚理工学院谢勒商学院", shortEn: "Georgia Tech Scheller", fullEn: "Georgia Institute of Technology (Scheller)", url: "https://www.scheller.gatech.edu/explore-programs/undergraduate" },
-            { uid: "osu", rank: 17, prev: 18, nameCn: "俄亥俄州立大学费舍尔商学院", shortEn: "Ohio State Fisher", fullEn: "Ohio State University (Fisher)", url: "https://fisher.osu.edu/undergraduate" },
-            { uid: "uiuc", rank: 17, prev: 18, nameCn: "伊利诺伊大学吉斯商学院", shortEn: "Illinois Gies", fullEn: "University of Illinois Urbana-Champaign (Gies)", url: "https://giesbusiness.illinois.edu/undergraduate-hub" },
-            { uid: "wisc", rank: 17, prev: 18, nameCn: "威斯康星大学麦迪逊分校商学院", shortEn: "Wisconsin Business", fullEn: "University of Wisconsin-Madison", url: "https://business.wisc.edu/undergraduate" },
-            { uid: "bc", rank: 21, prev: 21, nameCn: "波士顿学院卡罗尔管理学院", shortEn: "BC Carroll", fullEn: "Boston College (Carroll)", url: "https://www.bc.edu/bc-web/schools/carroll-school.html" },
-            { uid: "psu", rank: 21, prev: 21, nameCn: "宾夕法尼亚州立大学斯米尔商学院", shortEn: "Penn State Smeal", fullEn: "Pennsylvania State University-University Park (Smeal)", url: "https://www.smeal.psu.edu" },
-            { uid: "purdue", rank: 21, prev: 21, nameCn: "普渡大学丹尼尔斯商学院", shortEn: "Purdue Daniels", fullEn: "Purdue University-West Lafayette (Daniels)", url: "https://business.purdue.edu/undergraduate" },
-            { uid: "umd", rank: 21, prev: 24, nameCn: "马里兰大学史密斯商学院", shortEn: "Maryland Smith", fullEn: "University of Maryland, College Park (Smith)", url: "https://www.rhsmith.umd.edu/programs/undergraduate" },
-            { uid: "umn", rank: 21, prev: 21, nameCn: "明尼苏达大学卡尔森管理学院", shortEn: "Minnesota Carlson", fullEn: "University of Minnesota-Twin Cities (Carlson)", url: "https://carlsonschool.umn.edu/degrees/undergraduate" },
-            { uid: "asu", rank: 26, prev: 27, nameCn: "亚利桑那州立大学凯瑞商学院", shortEn: "ASU W.P. Carey", fullEn: "Arizona State University (W.P. Carey)", url: "https://wpcarey.asu.edu/undergraduate-degrees" },
-            { uid: "babson", rank: 26, prev: 27, nameCn: "巴布森学院", shortEn: "Babson", fullEn: "Babson College", url: "https://www.babson.edu/undergraduate" },
-            { uid: "msu", rank: 26, prev: 27, nameCn: "密歇根州立大学布罗德商学院", shortEn: "MSU Broad", fullEn: "Michigan State University (Broad)", url: "https://broad.msu.edu/undergraduate" },
-            { uid: "tamu", rank: 26, prev: 24, nameCn: "德克萨斯农工大学梅斯商学院", shortEn: "Texas A&M Mays", fullEn: "Texas A&M University (Mays)", url: "https://mays.tamu.edu/undergraduate" },
-            { uid: "uf", rank: 26, prev: 24, nameCn: "佛罗里达大学沃灵顿商学院", shortEn: "UF Warrington", fullEn: "University of Florida (Warrington)", url: "https://warrington.ufl.edu/undergraduate" },
-            { uid: "uga", rank: 26, prev: 27, nameCn: "佐治亚大学特里商学院", shortEn: "UGA Terry", fullEn: "University of Georgia (Terry)", url: "https://www.terry.uga.edu/undergraduate" },
-            { uid: "uw", rank: 26, prev: 27, nameCn: "华盛顿大学福斯特商学院", shortEn: "UW Foster", fullEn: "University of Washington (Foster)", url: "https://foster.uw.edu/academics/degree-programs/undergraduate-programs" },
-            { uid: "wakeforest", rank: 33, prev: 33, nameCn: "维克森林大学商学院", shortEn: "Wake Forest Business", fullEn: "Wake Forest University", url: "https://business.wfu.edu" },
-            { uid: "bu", rank: 34, prev: 36, nameCn: "波士顿大学奎斯特罗姆商学院", shortEn: "BU Questrom", fullEn: "Boston University (Questrom)", url: "https://www.bu.edu/questrom" },
-            { uid: "rice", rank: 34, prev: 38, nameCn: "莱斯大学琼斯商学院", shortEn: "Rice Business", fullEn: "Rice University", url: "https://business.rice.edu/undergraduate" },
-            { uid: "smu", rank: 34, prev: 33, nameCn: "南卫理公会大学考克斯商学院", shortEn: "SMU Cox", fullEn: "Southern Methodist University (Cox)", url: "https://www.smu.edu/cox" },
-            { uid: "arizona", rank: 34, prev: 33, nameCn: "亚利桑那大学埃勒管理学院", shortEn: "Arizona Eller", fullEn: "University of Arizona (Eller)", url: "https://eller.arizona.edu/programs/undergraduate" }
-        ]
-    },
-
-    economics: {
-        key: "economics",
-        icon: "📊",
-        label: "本科经济学 (Economics)",
-        shortLabel: "本科经济",
-        title: "U.S. News 美国最佳本科经济学排名",
-        hasT14: false,
-        has51to100: false,
-        items: [
-            { uid: "harvard", rank: 1, prev: 1 },
-            { uid: "mit", rank: 1, prev: 1 },
-            { uid: "princeton", rank: 1, prev: 1 },
-            { uid: "stanford", rank: 1, prev: 1 },
-            { uid: "uchicago", rank: 1, prev: 1 },
-            { uid: "ucb", rank: 6, prev: 6 },
-            { uid: "yale", rank: 6, prev: 6 },
-            { uid: "columbia", rank: 8, prev: 8 },
-            { uid: "northwestern", rank: 8, prev: 8 },
-            { uid: "upenn", rank: 10, prev: 10 },
-            { uid: "duke", rank: 11, prev: 11 },
-            { uid: "nyu", rank: 11, prev: 11 },
-            { uid: "ucla", rank: 11, prev: 11 },
-            { uid: "umich", rank: 11, prev: 11 },
-            { uid: "brown", rank: 15, prev: 15 },
-            { uid: "caltech", rank: 15, prev: 15 },
-            { uid: "cornell", rank: 15, prev: 15 },
-            { uid: "ucsd", rank: 15, prev: 15 },
-            { uid: "wisc", rank: 15, prev: 15 },
-            { uid: "cmu", rank: 20, prev: 20 },
-            { uid: "dartmouth", rank: 20, prev: 20 },
-            { uid: "jhu", rank: 20, prev: 20 },
-            { uid: "umn", rank: 20, prev: 20 },
-            { uid: "uva", rank: 24, prev: 24 },
-            { uid: "vanderbilt", rank: 24, prev: 24 },
-            { uid: "washu", rank: 24, prev: 24 },
-            { uid: "georgetown", rank: 27, prev: 27 },
-            { uid: "utaustin", rank: 27, prev: 27 },
-            { uid: "bu", rank: 29, prev: 31 },
-            { uid: "umd", rank: 29, prev: 29 },
-            { uid: "unc", rank: 29, prev: 29 },
-            { uid: "rochester", rank: 29, prev: 29 },
-            { uid: "usc", rank: 33, prev: 33 },
-            { uid: "ucdavis", rank: 33, prev: 33 },
-            { uid: "uiuc", rank: 33, prev: 33 }
-        ]
-    },
-
-    psychology: {
-        key: "psychology",
-        icon: "🧠",
-        label: "本科心理学 (Psychology)",
-        shortLabel: "本科心理",
-        title: "U.S. News 美国最佳本科心理学排名",
-        hasT14: false,
-        has51to100: false,
-        items: [
-            { uid: "stanford", rank: 1, prev: 1 },
-            { uid: "ucb", rank: 1, prev: 1 },
-            { uid: "harvard", rank: 3, prev: 3 },
-            { uid: "ucla", rank: 3, prev: 3 },
-            { uid: "umich", rank: 5, prev: 5 },
-            { uid: "yale", rank: 5, prev: 5 },
-            { uid: "mit", rank: 7, prev: 7 },
-            { uid: "princeton", rank: 7, prev: 7 },
-            { uid: "uiuc", rank: 7, prev: 7 },
-            { uid: "umn", rank: 7, prev: 7 },
-            { uid: "upenn", rank: 7, prev: 7 },
-            { uid: "columbia", rank: 12, prev: 12 },
-            { uid: "duke", rank: 12, prev: 12 },
-            { uid: "northwestern", rank: 12, prev: 12 },
-            { uid: "unc", rank: 12, prev: 12 },
-            { uid: "utaustin", rank: 12, prev: 12 },
-            { uid: "wisc", rank: 12, prev: 12 },
-            { uid: "washu", rank: 12, prev: 18 },
-            { uid: "cmu", rank: 19, prev: 19 },
-            { uid: "cornell", rank: 19, prev: 19 },
-            { uid: "nyu", rank: 19, prev: 19 },
-            { uid: "ucsd", rank: 19, prev: 19 },
-            { uid: "uw", rank: 19, prev: 19 },
-            { uid: "brown", rank: 24, prev: 24 },
-            { uid: "emory", rank: 24, prev: 24 },
-            { uid: "iu", rank: 24, prev: 24 },
-            { uid: "jhu", rank: 24, prev: 24 },
-            { uid: "osu", rank: 24, prev: 24 },
-            { uid: "uva", rank: 24, prev: 24 },
-            { uid: "vanderbilt", rank: 24, prev: 24 },
-            { uid: "ucdavis", rank: 31, prev: 31 },
-            { uid: "uci", rank: 31, prev: 31 },
-            { uid: "umd", rank: 31, prev: 31 },
-            { uid: "usc", rank: 31, prev: 31 }
-        ]
-    },
-
-    nursing: {
-        key: "nursing",
-        icon: "🩺",
-        label: "本科护理学 (Nursing)",
-        shortLabel: "本科护理",
-        title: "U.S. News 美国最佳本科护理学（BSN）排名",
-        hasT14: false,
-        has51to100: false,
-        items: [
-            { uid: "upenn", rank: 1, prev: 1 },
-            { uid: "duke", rank: 2, prev: 2 },
-            { uid: "emory", rank: 3, prev: 3 },
-            { uid: "osu", rank: 4, prev: 4 },
-            { uid: "uw", rank: 4, prev: 4 },
-            { uid: "umich", rank: 6, prev: 6 },
-            { uid: "unc", rank: 6, prev: 6 },
-            { uid: "pitt", rank: 6, prev: 8 },
-            { uid: "uab", rank: 9, prev: 10 },
-            { uid: "ucla", rank: 9, prev: 10 },
-            { uid: "uiowa", rank: 9, prev: 8 },
-            { uid: "uic", rank: 12, prev: 12 },
-            { uid: "umn", rank: 12, prev: 12 },
-            { uid: "uva", rank: 12, prev: 12 },
-            { uid: "bc", rank: 15, prev: 15 },
-            { uid: "cwru", rank: 15, prev: 15 },
-            { uid: "nyu", rank: 15, prev: 15 },
-            { uid: "rutgers", rank: 15, prev: 18 },
-            { uid: "uci", rank: 15, prev: 18 },
-            { uid: "uf", rank: 15, prev: 15 },
-            { uid: "utah", rank: 15, prev: 18 },
-            { uid: "utaustin", rank: 15, prev: 15 },
-            { uid: "rochester", rank: 23, prev: 23 },
-            { uid: "uthscsa", rank: 23, prev: 23 },
-            { uid: "wisc", rank: 23, prev: 23 },
-            { uid: "villanova", rank: 26, prev: 26 },
-            { uid: "asu", rank: 27, prev: 29 },
-            { uid: "iu", rank: 27, prev: 27 },
-            { uid: "msu", rank: 27, prev: 27 },
-            { uid: "psu", rank: 27, prev: 29 },
-            { uid: "purdue", rank: 27, prev: 29 },
-            { uid: "arizona", rank: 27, prev: 27 },
-            { uid: "umiami", rank: 27, prev: 29 }
-        ]
-    }
-};
-
-const STATE_NAMES = {
-    "AL": "阿拉巴马州", "AZ": "亚利桑那州", "CA": "加利福尼亚州", "CO": "科罗拉多州",
-    "CT": "康涅狄格州", "D.C.": "华盛顿哥伦比亚特区", "DE": "特拉华州", "FL": "佛罗里达州",
-    "GA": "佐治亚州", "IA": "爱荷华州", "IL": "伊利诺伊州", "IN": "印第安纳州",
-    "LA": "路易斯安那州", "MA": "马萨诸塞州", "MD": "马里兰州", "MI": "密歇根州",
-    "MN": "明尼苏达州", "MO": "密苏里州", "NC": "北卡罗来纳州", "NE": "内布拉斯加州",
-    "NH": "新罕布什尔州", "NJ": "新泽西州", "NY": "纽约州", "OH": "俄亥俄州",
-    "OR": "俄勒冈州", "PA": "宾夕法尼亚州", "RI": "罗德岛州", "SC": "南卡罗来纳州",
-    "TN": "田纳西州", "TX": "德克萨斯州", "UT": "犹他州", "VA": "弗吉尼亚州",
-    "WA": "华盛顿州", "WI": "威斯康星州"
-};
-
-const UNDERGRAD_KEYS = ["cs", "engineering", "business", "economics", "psychology", "nursing"];
-
-// =========================================================================
 // 3. 全局状态管理与 URL Hash 路由
 // =========================================================================
 const appState = {
@@ -627,12 +7,168 @@ const appState = {
     selectedType: "ALL",
     selectedRange: "ALL",
     selectedTrend: "ALL",
+    selectedCost: "ALL",
+    selectedAdmit: "ALL",
     searchQuery: "",
     sortBy: "rank",
     sortOrder: "asc",
     compareList: [],
     currentRows: []
 };
+
+// =========================================================================
+// 3a. 院校客观数据（College Scorecard）与格式化工具
+// =========================================================================
+const FACTS = window.SCHOOL_FACTS || {};
+const getFacts = uid => FACTS[uid] || {};
+
+const fmtMoney = n => (n == null ? "—" : `$${Math.round(n / 1000)}k`);
+const fmtMoneyFull = n => (n == null ? "—" : `$${Math.round(n).toLocaleString("en-US")}`);
+const fmtPct = (x, digits = 0) => (x == null ? "—" : `${(x * 100).toFixed(x < 0.1 && digits === 0 ? 1 : digits)}%`);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Scorecard 标化政策代码 → 中文
+const TEST_POLICY = { 1: "要求提交", 2: "建议提交", 3: "不看标化", 4: "未知", 5: "可选提交（Test-optional）" };
+// Scorecard 地区类型代码（11–43）→ 中文
+function localeLabel(code) {
+    if (!code) return "—";
+    const major = Math.floor(code / 10);
+    return { 1: "大城市", 2: "郊区", 3: "小镇", 4: "乡村" }[major] || "—";
+}
+
+// 预算 / 录取率筛选选项（值 → 判断函数）
+const COST_FILTERS = {
+    ALL: () => true,
+    "40": c => c != null && c <= 40000,
+    "60": c => c != null && c <= 60000,
+    "75": c => c != null && c <= 75000,
+    "90": c => c != null && c <= 90000
+};
+const ADMIT_FILTERS = {
+    ALL: () => true,
+    lt10: a => a != null && a < 0.10,
+    "10_25": a => a != null && a >= 0.10 && a < 0.25,
+    "25_50": a => a != null && a >= 0.25 && a < 0.50,
+    gt50: a => a != null && a >= 0.50
+};
+
+// =========================================================================
+// 3b. 冲刺 / 匹配 / 保底 粗估（只看 SAT 与录取率；国际生实际录取通常更难）
+// =========================================================================
+const TIERS = {
+    reach: { label: "冲刺", cls: "bg-rose-50 text-rose-700 border-rose-200/80" },
+    match: { label: "匹配", cls: "bg-amber-50 text-amber-800 border-amber-200/80" },
+    safety: { label: "保底", cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80" }
+};
+
+function readMySat() {
+    try {
+        const v = Number(localStorage.getItem("usuniv-my-sat"));
+        return v >= 400 && v <= 1600 ? v : null;
+    } catch (e) { return null; }
+}
+let mySat = readMySat();
+
+function estimateTier(uid, sat = mySat) {
+    const f = getFacts(uid);
+    if (!sat || !f.sat) return null;
+    const [lo, hi] = f.sat;
+    // 录取率低于 15% 的学校，对任何申请者都应视为冲刺
+    if (f.admit != null && f.admit < 0.15) return "reach";
+    if (sat < lo) return "reach";
+    if (sat >= hi) return f.admit != null && f.admit >= 0.35 ? "safety" : "match";
+    return f.admit != null && f.admit < 0.3 ? "reach" : "match";
+}
+
+function tierBadgeHtml(tier, extraTitle = "") {
+    if (!tier || !TIERS[tier]) return "";
+    const t = TIERS[tier];
+    return `<span class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-bold border ${t.cls}" title="${extraTitle}">${t.label}</span>`;
+}
+
+// =========================================================================
+// 3c. 我的选校清单（保存在浏览器本地，无需注册）
+// =========================================================================
+const LIST_KEY = "usuniv-list";
+function loadMyList() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(LIST_KEY) || "[]");
+        return Array.isArray(raw) ? raw.filter(x => x && UNI_MASTER[x.uid]) : [];
+    } catch (e) { return []; }
+}
+let myList = loadMyList();
+function saveMyList() {
+    try { localStorage.setItem(LIST_KEY, JSON.stringify(myList)); } catch (e) {}
+    updateListBadge();
+}
+const isInList = uid => myList.some(x => x.uid === uid);
+
+function toggleMyList(uid) {
+    if (isInList(uid)) {
+        myList = myList.filter(x => x.uid !== uid);
+        showToast(`已从清单移除 ${UNI_MASTER[uid].nameCn}`);
+    } else {
+        myList.push({ uid, tier: estimateTier(uid) || "" });
+        showToast(`已加入清单：${UNI_MASTER[uid].nameCn}（共 ${myList.length} 所）`);
+    }
+    saveMyList();
+    document.querySelectorAll(`[data-star="${uid}"]`).forEach(el => applyStarState(el, isInList(uid)));
+    if (typeof syncDrawerStar === "function") syncDrawerStar();
+    if (!document.getElementById("list-drawer-root").classList.contains("hidden")) renderListDrawer();
+}
+
+function applyStarState(el, on) {
+    el.textContent = on ? "★" : "☆";
+    el.classList.toggle("text-amber-500", on);
+    el.classList.toggle("text-slate-400", !on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+    el.title = on ? "已在我的清单（点击移除）" : "加入我的选校清单";
+}
+
+function updateListBadge() {
+    const el = document.getElementById("list-count-badge");
+    if (el) {
+        el.textContent = myList.length;
+        el.classList.toggle("hidden", myList.length === 0);
+    }
+}
+
+function starButtonHtml(uid, extraCls = "") {
+    const on = isInList(uid);
+    return `<button type="button" data-star="${uid}" onclick="event.stopPropagation(); toggleMyList('${uid}')" aria-pressed="${on}" title="${on ? "已在我的清单（点击移除）" : "加入我的选校清单"}" class="star-btn text-lg leading-none ${on ? "text-amber-500" : "text-slate-400"} hover:text-amber-500 transition ${extraCls}">${on ? "★" : "☆"}</button>`;
+}
+
+// =========================================================================
+// 3d. URL 状态（榜单 + 全部筛选条件写入 #hash，可直接分享）
+// =========================================================================
+function stateToHash() {
+    const params = new URLSearchParams();
+    if (appState.selectedState !== "ALL") params.set("state", appState.selectedState);
+    if (appState.selectedType !== "ALL") params.set("type", appState.selectedType === "私立" ? "private" : "public");
+    if (appState.selectedRange !== "ALL") params.set("range", appState.selectedRange);
+    if (appState.selectedTrend !== "ALL") params.set("trend", appState.selectedTrend);
+    if (appState.selectedCost !== "ALL") params.set("cost", appState.selectedCost);
+    if (appState.selectedAdmit !== "ALL") params.set("admit", appState.selectedAdmit);
+    if (appState.searchQuery.trim()) params.set("q", appState.searchQuery.trim());
+    if (appState.sortBy !== "rank" || appState.sortOrder !== "asc") params.set("sort", `${appState.sortBy}-${appState.sortOrder}`);
+    const qs = params.toString();
+    return `#${appState.activeBoard}${qs ? "?" + qs : ""}`;
+}
+
+function parseHash(hash = window.location.hash) {
+    const raw = hash.replace(/^#/, "");
+    const [boardPart, qs = ""] = raw.split("?");
+    return { board: decodeURIComponent(boardPart || "").trim().toLowerCase(), params: new URLSearchParams(qs) };
+}
+
+let hashWriteTimer = null;
+function writeHashSoon() {
+    clearTimeout(hashWriteTimer);
+    hashWriteTimer = setTimeout(() => {
+        const next = stateToHash();
+        if (window.location.hash !== next) history.replaceState(null, "", next);
+    }, 250);
+}
 
 const tbody = document.getElementById("ranking-tbody");
 const emptyState = document.getElementById("empty-state");
@@ -687,6 +223,7 @@ function getUniversityCrossProfile(uid) {
             boardKey: board.key,
             icon: board.icon,
             label: board.label,
+            labelEn: board.labelEn,
             shortLabel: board.shortLabel,
             rank: found ? found.rank : null,
             prev: found ? found.prev : null,
@@ -757,7 +294,7 @@ function switchBoard(boardKey, updateHash = true) {
     rebuildStateDropdown(boardKey);
 
     if (updateHash) {
-        history.replaceState(null, "", `#${boardKey}`);
+        writeHashSoon();
     }
 
     renderTable();
@@ -791,7 +328,7 @@ function rebuildStateDropdown(boardKey) {
 }
 
 function updateSortIcons() {
-    const fields = ["rank", "name", "location", "type"];
+    const fields = ["rank", "name", "cost", "admit", "location", "type"];
     fields.forEach(f => {
         const iconEl = document.getElementById(`sort-icon-${f}`);
         if (!iconEl) return;
@@ -877,6 +414,10 @@ function renderTable() {
         if (appState.selectedTrend === "DOWN" && diff >= 0) return false;
         if (appState.selectedTrend === "SAME" && diff !== 0) return false;
 
+        const f = getFacts(item.uid);
+        if (!(COST_FILTERS[appState.selectedCost] || COST_FILTERS.ALL)(f.cost)) return false;
+        if (!(ADMIT_FILTERS[appState.selectedAdmit] || ADMIT_FILTERS.ALL)(f.admit)) return false;
+
         if (query) {
             const base = UNI_MASTER[item.uid];
             const matchCn = item.nameCn.toLowerCase().includes(query) || base.nameCn.toLowerCase().includes(query);
@@ -902,11 +443,19 @@ function renderTable() {
             cmp = a.state.localeCompare(b.state) || a.city.localeCompare(b.city);
         } else if (appState.sortBy === "type") {
             cmp = a.type.localeCompare(b.type, "zh-CN") || a.rankCurrent - b.rankCurrent;
+        } else if (appState.sortBy === "cost" || appState.sortBy === "admit") {
+            // 缺失数据始终排在最后
+            const va = getFacts(a.uid)[appState.sortBy], vb = getFacts(b.uid)[appState.sortBy];
+            if (va == null && vb == null) return a.rankCurrent - b.rankCurrent;
+            if (va == null) return 1;
+            if (vb == null) return -1;
+            cmp = va - vb || a.rankCurrent - b.rankCurrent;
         }
         return appState.sortOrder === "asc" ? cmp : -cmp;
     });
 
     appState.currentRows = sorted;
+    writeHashSoon();
 
     const privateCount = sorted.filter(u => u.type === "私立").length;
     const publicCount = sorted.filter(u => u.type === "公立").length;
@@ -937,6 +486,8 @@ function renderTable() {
     }
 
     const rowsHtml = sorted.map(item => {
+        const facts = getFacts(item.uid);
+        const tier = estimateTier(item.uid);
         const mapsUrl = buildGoogleMapsUrl(item);
         const locationText = `${item.city}, ${item.state}`;
         const isChecked = appState.compareList.includes(item.uid);
@@ -970,7 +521,9 @@ function renderTable() {
 
                 <!-- 名称（简称）与跨榜微章 -->
                 <td class="py-3 sm:py-3.5 pl-2 pr-3 sm:px-4">
-                    <div>
+                    <div class="flex items-start gap-2">
+                    ${starButtonHtml(item.uid, "mt-0.5 shrink-0")}
+                    <div class="min-w-0">
                         <a 
                             href="${item.url}" 
                             target="_blank" 
@@ -986,17 +539,32 @@ function renderTable() {
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
                             </svg>
                         </a>
-                        <div class="md:hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                        <div class="flex flex-wrap items-center gap-1 mt-1 empty:hidden">${tierBadgeHtml(tier, "按你填写的 SAT 与该校录取率粗估，仅供参考")}${facts.needBlind ? `<span class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-bold border bg-sky-50 text-sky-700 border-sky-200/80" title="对国际生 need-blind：录取时不考虑家庭经济需求（以学校官网为准）">国际生 Need-blind</span>` : ""}</div>
+                        <div class="xl:hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                             <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600">📍 ${locationText}</a>
-                            <span class="${item.type === "私立" ? "text-indigo-600" : "text-emerald-600"} font-semibold">${item.type}</span>
+                            <span class="lg:hidden ${item.type === "私立" ? "text-indigo-600" : "text-emerald-600"} font-semibold">${item.type}</span>
+                            <span class="md:hidden tabular-nums">录取 ${fmtPct(facts.admit)} · ${fmtMoney(facts.cost)}/年</span>
                             <button type="button" onclick="openProfileDrawer('${item.uid}')" class="sm:hidden text-blue-600 font-semibold">档案 ›</button>
                         </div>
                         ${renderCrossBadgesHtml(item.uid, appState.activeBoard)}
                     </div>
+                    </div>
+                </td>
+
+                <!-- 年总费用（国际生口径） -->
+                <td class="hidden md:table-cell py-3.5 px-3 text-right whitespace-nowrap tabular-nums" title="${facts.cost != null ? `${fmtMoneyFull(facts.cost)} / 年${facts.costEstimated ? "（公立校：按州外学费换算的国际生估算）" : ""}` : "暂无数据"}">
+                    <div class="font-semibold text-slate-800">${fmtMoney(facts.cost)}</div>
+                    <div class="text-[11px] text-slate-400">${facts.cost != null ? (facts.costEstimated ? "州外·估算" : "每年") : ""}</div>
+                </td>
+
+                <!-- 录取率 + SAT -->
+                <td class="hidden md:table-cell py-3.5 px-3 text-right whitespace-nowrap tabular-nums">
+                    <div class="font-semibold ${facts.admit != null && facts.admit < 0.1 ? "text-rose-600" : "text-slate-800"}">${fmtPct(facts.admit)}</div>
+                    <div class="text-[11px] text-slate-400">${facts.sat ? `SAT ${facts.sat[0]}–${facts.sat[1]}` : (facts.test === 3 ? "不看标化" : "")}</div>
                 </td>
 
                 <!-- 城市/州 -> Google Maps -->
-                <td class="hidden md:table-cell py-3.5 px-4 whitespace-nowrap">
+                <td class="hidden xl:table-cell py-3.5 px-4 whitespace-nowrap">
                     <a 
                         href="${mapsUrl}" 
                         target="_blank" 
@@ -1012,7 +580,7 @@ function renderTable() {
                 </td>
 
                 <!-- 私立/公立 -->
-                <td class="hidden md:table-cell py-3.5 px-3 text-center whitespace-nowrap">
+                <td class="hidden lg:table-cell py-3.5 px-3 text-center whitespace-nowrap">
                     ${badgeHtml}
                 </td>
 
@@ -1410,7 +978,8 @@ function showMapTooltip(event, item) {
         ttCrossSummary.classList.add("hidden");
     }
 
-    ttLocation.textContent = `📍 ${item.city}, ${item.state}`;
+    const tf = getFacts(item.uid);
+    ttLocation.textContent = `📍 ${item.city}, ${item.state}` + (tf.cost != null ? ` · ${fmtMoney(tf.cost)}/年` : "") + (tf.admit != null ? ` · 录取 ${fmtPct(tf.admit)}` : "");
 
     mapTooltip.classList.remove("hidden");
     requestAnimationFrame(() => {
@@ -1501,6 +1070,10 @@ function openProfileDrawer(uid) {
     document.getElementById("drawer-title-en").textContent = base.fullEn;
     document.getElementById("drawer-official-link").href = base.url;
     document.getElementById("drawer-maps-link").href = buildGoogleMapsUrl(base);
+    document.getElementById("drawer-page-link").href = `school/${uid}.html`;
+    drawerRoot.dataset.uid = uid;
+    syncDrawerStar();
+    document.getElementById("drawer-facts").innerHTML = renderFactsHtml(uid);
 
     const rankedCount = records.filter(r => r.rank !== null).length;
     document.getElementById("drawer-ranked-count").textContent = `全览上榜 ${rankedCount} / 8 项`;
@@ -1512,7 +1085,10 @@ function openProfileDrawer(uid) {
                 <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between opacity-65">
                     <div class="flex items-center gap-2.5">
                         <span class="text-base">${rec.icon}</span>
-                        <span class="text-xs font-semibold text-slate-600">${rec.label}</span>
+                        <div>
+                            <div class="text-xs font-semibold text-slate-600">${rec.label}</div>
+                            <div class="text-[10px] text-slate-400">${rec.labelEn || ""}</div>
+                        </div>
                     </div>
                     <span class="text-xs text-slate-400">未进入本榜单收录区间</span>
                 </div>
@@ -1537,7 +1113,7 @@ function openProfileDrawer(uid) {
                             <span>${rec.label}</span>
                             ${isCurrent ? '<span class="text-[10px] px-1.5 py-px rounded bg-blue-600 text-white font-semibold">当前视图</span>' : ''}
                         </div>
-                        ${rec.subName ? `<div class="text-[11px] text-slate-500 mt-0.5">${rec.subName}</div>` : ''}
+                        <div class="text-[11px] text-slate-400 mt-0.5">${rec.labelEn || ""}${rec.subName ? ` · ${rec.subName}` : ""}</div>
                     </div>
                 </div>
                 <div class="text-right tabular-nums shrink-0">
@@ -1560,6 +1136,53 @@ function openProfileDrawer(uid) {
     });
 }
 
+function syncDrawerStar() {
+    const uid = drawerRoot.dataset.uid;
+    if (!uid) return;
+    const on = isInList(uid);
+    const icon = document.getElementById("drawer-star-icon");
+    icon.textContent = on ? "★" : "☆";
+    icon.classList.toggle("text-amber-500", on);
+    icon.classList.toggle("text-slate-400", !on);
+    document.getElementById("drawer-star-text").textContent = on ? "已在清单" : "加入清单";
+}
+document.getElementById("drawer-star-btn").addEventListener("click", () => {
+    if (drawerRoot.dataset.uid) toggleMyList(drawerRoot.dataset.uid);
+    syncDrawerStar();
+});
+
+// 学校客观数据卡片（抽屉与独立页面共用同一套字段含义）
+function renderFactsHtml(uid) {
+    const f = getFacts(uid);
+    if (!f.unitid && !f.needBlind) {
+        return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">暂无该校的公开统计数据（如纯法学院 / 医学院）。</div>`;
+    }
+    const tier = estimateTier(uid);
+    const cell = (label, value, sub = "") => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[11px] text-slate-500">${label}</div>
+            <div class="text-sm sm:text-base font-bold text-slate-900 tabular-nums mt-0.5">${value}</div>
+            ${sub ? `<div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${sub}</div>` : ""}
+        </div>`;
+    return `
+        <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">留学生关心的数据</h4>
+            ${tier ? `<span class="flex items-center gap-1 text-[11px] text-slate-500">按你的 SAT ${mySat}：${tierBadgeHtml(tier)}</span>` : ""}
+        </div>
+        ${f.needBlind ? `<div class="mb-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200/80 text-xs text-sky-800 leading-relaxed"><strong>对国际生 Need-blind：</strong>录取时不考虑家庭经济状况，并承诺满足录取学生的全部经济需求。政策可能调整，请以学校官网为准。</div>` : ""}
+        <div class="grid grid-cols-2 gap-2">
+            ${cell("每年总费用", f.cost != null ? fmtMoneyFull(f.cost) : "—", f.costEstimated ? "公立校按州外学费换算（估算）" : "学费 + 食宿 + 书本杂费")}
+            ${cell("录取率", fmtPct(f.admit, 1), "全体申请者；国际生通常更低")}
+            ${cell("SAT（中间 50%）", f.sat ? `${f.sat[0]}–${f.sat[1]}` : "—", TEST_POLICY[f.test] ? `标化：${TEST_POLICY[f.test]}` : "")}
+            ${cell("ACT（中间 50%）", f.act ? `${f.act[0]}–${f.act[1]}` : "—")}
+            ${cell("国际生占比", fmtPct(f.intl, 1), f.size ? `本科在校 ${f.size.toLocaleString("en-US")} 人` : "")}
+            ${cell("毕业率", fmtPct(f.grad), f.retain != null ? `大一留存率 ${fmtPct(f.retain)}` : "")}
+            ${cell("毕业 10 年收入中位数", f.earn != null ? fmtMoneyFull(f.earn) : "—", "入学 10 年后，受联邦资助学生")}
+            ${cell("校园环境", localeLabel(f.locale))}
+        </div>
+        <p class="mt-2 text-[10px] text-slate-400 leading-relaxed">数据来源：美国教育部 College Scorecard（最新公布学年）。仅供参考，以学校官网为准。</p>`;
+}
+
 function closeProfileDrawer() {
     drawerBackdrop.classList.add("opacity-0");
     drawerPanel.classList.add("translate-x-full");
@@ -1579,6 +1202,222 @@ function jumpFromDrawerToBoard(boardKey, uid) {
 
 document.getElementById("close-drawer-btn").addEventListener("click", closeProfileDrawer);
 drawerBackdrop.addEventListener("click", closeProfileDrawer);
+
+// =========================================================================
+// 5b. 我的选校清单抽屉（分组：冲刺 / 匹配 / 保底 / 未分组）
+// =========================================================================
+const listRoot = document.getElementById("list-drawer-root");
+const listBackdrop = document.getElementById("list-drawer-backdrop");
+const listPanel = document.getElementById("list-drawer-panel");
+let sharedListView = null; // 打开别人分享的清单时，暂存在这里而不覆盖自己的清单
+
+const TIER_ORDER = ["reach", "match", "safety", ""];
+const TIER_CODE = { reach: "r", match: "m", safety: "s", "": "" };
+const CODE_TIER = { r: "reach", m: "match", s: "safety" };
+
+function encodeList(list) {
+    return list.map(x => x.uid + (TIER_CODE[x.tier] ? "." + TIER_CODE[x.tier] : "")).join(",");
+}
+function decodeList(str) {
+    return str.split(",").map(part => {
+        const [uid, code] = part.trim().split(".");
+        return UNI_MASTER[uid] ? { uid, tier: CODE_TIER[code] || "" } : null;
+    }).filter(Boolean);
+}
+
+function nationalRankOf(uid) {
+    const it = RANKING_BOARDS.national.items.find(i => i.uid === uid);
+    return it ? it.rank : null;
+}
+
+function setListTier(uid, tier) {
+    const entry = myList.find(x => x.uid === uid);
+    if (!entry) return;
+    entry.tier = tier;
+    saveMyList();
+    renderListDrawer();
+}
+
+function moveListItem(uid, delta) {
+    const i = myList.findIndex(x => x.uid === uid);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= myList.length) return;
+    [myList[i], myList[j]] = [myList[j], myList[i]];
+    saveMyList();
+    renderListDrawer();
+}
+
+function renderListDrawer() {
+    const viewing = sharedListView || myList;
+    const isShared = Boolean(sharedListView);
+    const actions = document.getElementById("list-drawer-actions");
+    const body = document.getElementById("list-drawer-body");
+    const btn = "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition";
+
+    document.getElementById("list-drawer-title").textContent = isShared ? "★ 朋友分享的选校清单" : "★ 我的选校清单";
+    document.getElementById("list-drawer-subtitle").textContent = isShared
+        ? `共 ${viewing.length} 所，可一键保存到你的清单`
+        : `共 ${viewing.length} 所 · 保存在本机浏览器，无需注册`;
+
+    actions.innerHTML = isShared
+        ? `<button type="button" onclick="saveSharedList()" class="${btn} bg-blue-600 hover:bg-blue-500 text-white border-blue-600">保存到我的清单</button>
+           <button type="button" onclick="closeSharedList()" class="${btn} bg-white text-slate-700 border-slate-200 hover:bg-slate-100">查看我自己的清单</button>`
+        : `<button type="button" onclick="shareMyList()" class="${btn} bg-blue-600 hover:bg-blue-500 text-white border-blue-600" ${viewing.length ? "" : "disabled"}>🔗 复制分享链接</button>
+           <button type="button" onclick="exportMyList()" class="${btn} bg-white text-slate-700 border-slate-200 hover:bg-slate-100" ${viewing.length ? "" : "disabled"}>导出 CSV</button>
+           <button type="button" onclick="compareMyList()" class="${btn} bg-white text-slate-700 border-slate-200 hover:bg-slate-100" ${viewing.length >= 2 ? "" : "disabled"}>对比前 4 所</button>
+           <button type="button" onclick="clearMyList()" class="${btn} bg-white text-rose-600 border-slate-200 hover:bg-rose-50 ml-auto" ${viewing.length ? "" : "disabled"}>清空</button>`;
+
+    if (viewing.length === 0) {
+        body.innerHTML = `
+            <div class="py-12 text-center">
+                <div class="text-4xl mb-3">☆</div>
+                <p class="text-sm font-semibold text-slate-800">清单还是空的</p>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">在表格里点学校名称左边的 ☆ 收藏。<br>填写你的 SAT 后，系统会自动建议冲刺 / 匹配 / 保底分组。</p>
+                <p class="text-xs text-slate-400 mt-4 leading-relaxed">常见建议：冲刺 3–5 所，匹配 4–6 所，保底 2–3 所。</p>
+            </div>`;
+        return;
+    }
+
+    const counts = { reach: 0, match: 0, safety: 0, "": 0 };
+    viewing.forEach(x => { counts[x.tier || ""]++; });
+    const summary = `
+        <div class="grid grid-cols-4 gap-2 text-center">
+            ${["reach", "match", "safety"].map(t => `<div class="p-2 rounded-xl border ${TIERS[t].cls}"><div class="text-[11px] font-semibold">${TIERS[t].label}</div><div class="text-lg font-extrabold tabular-nums">${counts[t]}</div></div>`).join("")}
+            <div class="p-2 rounded-xl border bg-slate-50 text-slate-600 border-slate-200"><div class="text-[11px] font-semibold">未分组</div><div class="text-lg font-extrabold tabular-nums">${counts[""]}</div></div>
+        </div>
+        ${!isShared && counts.reach + counts.match + counts.safety > 0 && (counts.safety === 0 || counts.match === 0)
+            ? `<p class="text-xs text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 leading-relaxed">💡 建议清单里同时有匹配和保底学校，避免"全冲刺"带来的风险。</p>` : ""}`;
+
+    const groups = TIER_ORDER.map(tier => {
+        const items = viewing.filter(x => (x.tier || "") === tier);
+        if (!items.length) return "";
+        const title = tier ? TIERS[tier].label : "未分组";
+        return `
+            <section>
+                <h4 class="text-xs font-bold text-slate-500 mb-2">${title}（${items.length}）</h4>
+                <div class="space-y-2">${items.map(x => listItemHtml(x, isShared)).join("")}</div>
+            </section>`;
+    }).join("");
+
+    body.innerHTML = summary + groups;
+}
+
+function listItemHtml(entry, readOnly) {
+    const u = UNI_MASTER[entry.uid];
+    const f = getFacts(entry.uid);
+    const rank = nationalRankOf(entry.uid);
+    const est = estimateTier(entry.uid);
+    const tierSelect = readOnly ? (entry.tier ? tierBadgeHtml(entry.tier) : "") : `
+        <select onchange="setListTier('${entry.uid}', this.value)" class="text-xs py-1 pl-2 pr-6 rounded-lg bg-white border border-slate-200 text-slate-700" aria-label="分组">
+            ${TIER_ORDER.map(t => `<option value="${t}" ${(entry.tier || "") === t ? "selected" : ""}>${t ? TIERS[t].label : "未分组"}</option>`).join("")}
+        </select>`;
+    return `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-start justify-between gap-2">
+                <button type="button" onclick="openProfileDrawer('${entry.uid}')" class="text-left min-w-0">
+                    <div class="text-sm font-bold text-slate-900 leading-snug">${u.nameCn}（${u.shortEn}）</div>
+                    <div class="text-[11px] text-slate-400 truncate">${u.fullEn}</div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                    ${tierSelect}
+                    ${readOnly ? "" : `
+                    <button type="button" onclick="moveListItem('${entry.uid}', -1)" class="w-6 h-6 rounded-md text-slate-400 hover:bg-slate-100" title="上移">↑</button>
+                    <button type="button" onclick="moveListItem('${entry.uid}', 1)" class="w-6 h-6 rounded-md text-slate-400 hover:bg-slate-100" title="下移">↓</button>
+                    <button type="button" onclick="toggleMyList('${entry.uid}')" class="w-6 h-6 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="移除">×</button>`}
+                </div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 tabular-nums">
+                ${rank ? `<span>综排 #${rank}</span>` : ""}
+                <span>📍 ${u.city}, ${u.state}</span>
+                <span>${fmtMoney(f.cost)}/年</span>
+                <span>录取 ${fmtPct(f.admit)}</span>
+                ${f.sat ? `<span>SAT ${f.sat[0]}–${f.sat[1]}</span>` : ""}
+                ${est && !readOnly && est !== entry.tier ? `<span class="text-slate-400">建议：${TIERS[est].label}</span>` : ""}
+            </div>
+        </div>`;
+}
+
+function openListDrawer() {
+    renderListDrawer();
+    listRoot.classList.remove("hidden");
+    requestAnimationFrame(() => {
+        listBackdrop.classList.remove("opacity-0");
+        listPanel.classList.remove("translate-x-full");
+    });
+}
+
+function closeListDrawer() {
+    if (listRoot.classList.contains("hidden")) return;
+    listBackdrop.classList.add("opacity-0");
+    listPanel.classList.add("translate-x-full");
+    setTimeout(() => listRoot.classList.add("hidden"), 260);
+    if (sharedListView) {
+        sharedListView = null;
+        history.replaceState(null, "", stateToHash());
+    }
+}
+
+async function shareMyList() {
+    const url = `${window.location.origin}${window.location.pathname}#list=${encodeList(myList)}`;
+    const ok = await copyText(url);
+    showToast(ok ? "已复制清单链接，发给同学、家长或升学顾问即可查看" : "复制失败，请稍后重试");
+}
+
+function exportMyList() {
+    const headers = ["分组", "中文名称", "英文简称", "英文全称", "综排", "城市", "州/地区", "私立/公立", ...FACT_HEADERS, "官方网站"];
+    const rows = myList.map(x => {
+        const u = UNI_MASTER[x.uid];
+        return [x.tier ? TIERS[x.tier].label : "未分组", u.nameCn, u.shortEn, u.fullEn, nationalRankOf(x.uid) || "", u.city, u.state, u.type, ...factCells(x.uid), u.url];
+    });
+    downloadCsv("我的选校清单.csv", headers, rows);
+    showToast(`已导出 ${rows.length} 所学校`);
+}
+
+function compareMyList() {
+    appState.compareList = myList.slice(0, 4).map(x => x.uid);
+    updateCompareFloatingBar();
+    renderTable();
+    closeListDrawer();
+    openCompareModal();
+}
+
+function clearMyList() {
+    if (!confirm(`确定清空清单中的 ${myList.length} 所学校吗？`)) return;
+    myList = [];
+    saveMyList();
+    renderTable();
+    renderListDrawer();
+}
+
+function openSharedListFromHash() {
+    const list = decodeList(decodeURIComponent(window.location.hash.slice("#list=".length)));
+    if (!list.length) return;
+    sharedListView = list;
+    openListDrawer();
+}
+
+function saveSharedList() {
+    let added = 0;
+    sharedListView.forEach(x => {
+        if (!isInList(x.uid)) { myList.push({ ...x }); added++; }
+    });
+    saveMyList();
+    sharedListView = null;
+    history.replaceState(null, "", stateToHash());
+    renderTable();
+    renderListDrawer();
+    showToast(added ? `已保存 ${added} 所学校到你的清单` : "这些学校都已在你的清单里");
+}
+
+function closeSharedList() {
+    sharedListView = null;
+    history.replaceState(null, "", stateToHash());
+    renderListDrawer();
+}
+
+document.getElementById("open-list-btn").addEventListener("click", openListDrawer);
+document.getElementById("close-list-btn").addEventListener("click", closeListDrawer);
+listBackdrop.addEventListener("click", closeListDrawer);
 
 // =========================================================================
 // 6. 多校横向对比功能 (最多勾选 4 所院校)
@@ -1668,12 +1507,30 @@ function openCompareModal() {
         return `
             <tr>
                 <td class="p-3 border-b border-slate-100 font-semibold text-xs text-slate-700 bg-slate-50/60 whitespace-nowrap">
-                    ${board.icon} ${board.label}
+                    <div>${board.icon} ${board.label}</div>
+                    <div class="text-[10px] font-normal text-slate-400 mt-0.5">${board.labelEn}</div>
                 </td>
                 ${cells}
             </tr>
         `;
     }).join("");
+
+    const factRow = (label, fn) => `
+        <tr>
+            <td class="p-3 border-b border-slate-100 font-semibold text-xs text-slate-700 bg-slate-50/60 whitespace-nowrap">${label}</td>
+            ${profiles.map(p => `<td class="p-3 border-b border-l border-slate-100 text-center text-sm font-semibold text-slate-800 tabular-nums">${fn(getFacts(p.uid))}</td>`).join("")}
+        </tr>`;
+    const factRows = [
+        factRow("💰 每年总费用", f => (f.cost != null ? fmtMoneyFull(f.cost) + (f.costEstimated ? '<div class="text-[10px] font-normal text-slate-400">州外·估算</div>' : "") : "—")),
+        factRow("🎯 录取率", f => fmtPct(f.admit, 1)),
+        factRow("📝 SAT 中间 50%", f => (f.sat ? `${f.sat[0]}–${f.sat[1]}` : (TEST_POLICY[f.test] || "—"))),
+        factRow("🌏 国际生占比", f => fmtPct(f.intl, 1)),
+        factRow("👥 本科在校生", f => (f.size ? f.size.toLocaleString("en-US") : "—")),
+        factRow("🎓 毕业率", f => fmtPct(f.grad)),
+        factRow("💼 毕业 10 年收入中位数", f => (f.earn != null ? fmtMoneyFull(f.earn) : "—")),
+        factRow("🏙️ 校园环境", f => localeLabel(f.locale)),
+        factRow("🤝 国际生 Need-blind", f => (f.needBlind ? "✓" : "—"))
+    ].join("");
 
     document.getElementById("compare-modal-body").innerHTML = `
         <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -1685,6 +1542,8 @@ function openCompareModal() {
                     </tr>
                 </thead>
                 <tbody>
+                    ${factRows}
+                    <tr><td colspan="${profiles.length + 1}" class="px-3 pt-4 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-white">U.S. News 各榜单排名</td></tr>
                     ${boardRows}
                 </tbody>
             </table>
@@ -1710,57 +1569,72 @@ document.getElementById("compare-modal-backdrop").addEventListener("click", clos
 // =========================================================================
 // 7. 导出 CSV 与复制直达链接功能
 // =========================================================================
+// CSV 工具：带 BOM，Excel 可直接打开中文
+const csvCell = v => (v == null ? "" : `"${String(v).replace(/"/g, '""')}"`);
+function downloadCsv(filename, headers, rows) {
+    const lines = [headers.map(csvCell).join(","), ...rows.map(r => r.map(csvCell).join(","))];
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// 学校客观数据列（表格导出与清单导出共用）
+const FACT_HEADERS = ["年总费用(USD,国际生口径)", "州外学费(USD)", "录取率", "SAT 25-75", "ACT 25-75", "标化政策", "国际生占比", "本科在校生", "毕业率", "毕业10年收入中位数(USD)", "国际生 need-blind"];
+function factCells(uid) {
+    const f = getFacts(uid);
+    return [
+        f.cost, f.tuition,
+        f.admit != null ? fmtPct(f.admit, 1) : "",
+        f.sat ? `${f.sat[0]}-${f.sat[1]}` : "",
+        f.act ? `${f.act[0]}-${f.act[1]}` : "",
+        TEST_POLICY[f.test] || "",
+        f.intl != null ? fmtPct(f.intl, 1) : "",
+        f.size, f.grad != null ? fmtPct(f.grad, 0) : "", f.earn,
+        f.needBlind ? "是" : ""
+    ];
+}
+
 document.getElementById("export-csv-btn").addEventListener("click", () => {
     if (!appState.currentRows || appState.currentRows.length === 0) {
         showToast("当前表格为空，无法导出");
         return;
     }
     const board = RANKING_BOARDS[appState.activeBoard];
-    const headers = ["当前排名", "上一年排名", "排名变化", "中文名称", "英文简称", "英文全称", "城市", "州/地区", "私立/公立", "官方网站", "Google Maps"];
-    const csvLines = [headers.join(",")];
-
-    appState.currentRows.forEach(r => {
+    const headers = ["当前排名", "上一年排名", "排名变化", "中文名称", "英文简称", "英文全称", "城市", "州/地区", "私立/公立", ...FACT_HEADERS, "官方网站"];
+    const rows = appState.currentRows.map(r => {
         const diff = r.rankPrev - r.rankCurrent;
-        const diffStr = diff > 0 ? `+${diff}` : String(diff);
-        const row = [
-            r.rankCurrent,
-            r.rankPrev,
-            diffStr,
-            `"${r.nameCn.replace(/"/g, '""')}"`,
-            `"${r.shortEn.replace(/"/g, '""')}"`,
-            `"${r.fullEn.replace(/"/g, '""')}"`,
-            `"${r.city}"`,
-            `"${r.state}"`,
-            `"${r.type}"`,
-            `"${r.url}"`,
-            `"${buildGoogleMapsUrl(r)}"`
-        ];
-        csvLines.push(row.join(","));
+        return [r.rankCurrent, r.rankPrev, diff > 0 ? `+${diff}` : String(diff), r.nameCn, r.shortEn, r.fullEn, r.city, r.state, r.type, ...factCells(r.uid), r.url];
     });
-
-    const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `USNews_${board.key}_rankings.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast(`已导出「${board.label}」共 ${appState.currentRows.length} 条记录`);
+    downloadCsv(`USNews_${board.key}_rankings.csv`, headers, rows);
+    showToast(`已导出「${board.label}」共 ${rows.length} 条记录`);
 });
 
-document.getElementById("share-link-btn").addEventListener("click", () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#${appState.activeBoard}`;
-    const tempInput = document.createElement("input");
-    tempInput.value = shareUrl;
-    document.body.appendChild(tempInput);
-    tempInput.select();
+async function copyText(text) {
     try {
-        document.execCommand("copy");
-        showToast(`已复制直达链接：#${appState.activeBoard}`);
+        await navigator.clipboard.writeText(text);
+        return true;
     } catch (e) {
-        showToast("链接已更新至浏览器地址栏");
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) {}
+        document.body.removeChild(tempInput);
+        return ok;
     }
-    document.body.removeChild(tempInput);
+}
+
+document.getElementById("share-link-btn").addEventListener("click", async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}${stateToHash()}`;
+    history.replaceState(null, "", stateToHash());
+    const ok = await copyText(shareUrl);
+    showToast(ok ? "已复制链接（包含当前榜单与全部筛选条件）" : "复制失败，请直接复制浏览器地址栏");
 });
 
 // =========================================================================
@@ -1799,37 +1673,80 @@ function applyTrendButtonStyles() {
     });
 }
 
+const costSelect = document.getElementById("cost-select");
+const admitSelect = document.getElementById("admit-select");
+const mySatInput = document.getElementById("my-sat-input");
+
+function applyTypeButtonStyles() {
+    typeButtons.forEach(btn => {
+        const on = btn.dataset.type === appState.selectedType;
+        btn.classList.toggle("bg-white", on);
+        btn.classList.toggle("text-slate-900", on);
+        btn.classList.toggle("shadow-sm", on);
+        btn.classList.toggle("font-semibold", on);
+        btn.classList.toggle("text-slate-600", !on);
+        btn.classList.toggle("font-medium", !on);
+    });
+}
+
+// 把 appState 同步到所有筛选控件（重置、读取分享链接时使用）
+function syncControlsFromState() {
+    if ([...stateSelect.options].some(o => o.value === appState.selectedState)) stateSelect.value = appState.selectedState;
+    searchInput.value = appState.searchQuery;
+    clearSearchBtn.classList.toggle("hidden", appState.searchQuery.length === 0);
+    costSelect.value = appState.selectedCost;
+    admitSelect.value = appState.selectedAdmit;
+    applyTypeButtonStyles();
+    setRangeSelection(appState.selectedRange, false);
+    applyTrendButtonStyles();
+    updateSortIcons();
+}
+
 function resetAllFilters(shouldRender = true) {
     appState.selectedState = "ALL";
     appState.selectedType = "ALL";
     appState.selectedRange = "ALL";
     appState.selectedTrend = "ALL";
+    appState.selectedCost = "ALL";
+    appState.selectedAdmit = "ALL";
     appState.searchQuery = "";
     appState.sortBy = "rank";
     appState.sortOrder = "asc";
-
-    stateSelect.value = "ALL";
-    searchInput.value = "";
-    clearSearchBtn.classList.add("hidden");
-
-    typeButtons.forEach(btn => {
-        if (btn.dataset.type === "ALL") {
-            btn.classList.add("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
-            btn.classList.remove("text-slate-600", "font-medium");
-        } else {
-            btn.classList.remove("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
-            btn.classList.add("text-slate-600", "font-medium");
-        }
-    });
-
-    setRangeSelection("ALL", false);
-
-    appState.selectedTrend = "ALL";
-    applyTrendButtonStyles();
-
-    updateSortIcons();
+    syncControlsFromState();
     if (shouldRender) renderTable();
 }
+
+// 读取 #board?state=..&type=.. 中的筛选条件
+function applyHashParams(params) {
+    const pick = (key, allowed) => {
+        const v = params.get(key);
+        return v && (!allowed || allowed.includes(v)) ? v : "ALL";
+    };
+    appState.selectedState = params.get("state") || "ALL";
+    const t = params.get("type");
+    appState.selectedType = t === "private" ? "私立" : t === "public" ? "公立" : "ALL";
+    appState.selectedRange = pick("range", ["TOP10", "T14", "TOP30", "TOP50", "51_100"]);
+    appState.selectedTrend = pick("trend", ["UP", "DOWN", "SAME"]);
+    appState.selectedCost = pick("cost", Object.keys(COST_FILTERS));
+    appState.selectedAdmit = pick("admit", Object.keys(ADMIT_FILTERS));
+    appState.searchQuery = params.get("q") || "";
+    const [sortBy, sortOrder] = (params.get("sort") || "rank-asc").split("-");
+    appState.sortBy = ["rank", "name", "cost", "admit", "location", "type"].includes(sortBy) ? sortBy : "rank";
+    appState.sortOrder = sortOrder === "desc" ? "desc" : "asc";
+}
+
+costSelect.addEventListener("change", () => { appState.selectedCost = costSelect.value; renderTable(); });
+admitSelect.addEventListener("change", () => { appState.selectedAdmit = admitSelect.value; renderTable(); });
+if (mySat) mySatInput.value = mySat;
+mySatInput.addEventListener("input", () => {
+    const v = Number(mySatInput.value);
+    mySat = v >= 400 && v <= 1600 ? v : null;
+    try {
+        if (mySat) localStorage.setItem("usuniv-my-sat", String(mySat));
+        else localStorage.removeItem("usuniv-my-sat");
+    } catch (e) {}
+    renderTable();
+});
 
 primaryTabs.forEach(tab => {
     tab.addEventListener("click", () => {
@@ -1857,12 +1774,7 @@ stateSelect.addEventListener("change", (e) => {
 typeButtons.forEach(btn => {
     btn.addEventListener("click", () => {
         appState.selectedType = btn.dataset.type;
-        typeButtons.forEach(b => {
-            b.classList.remove("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
-            b.classList.add("text-slate-600", "font-medium");
-        });
-        btn.classList.add("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
-        btn.classList.remove("text-slate-600", "font-medium");
+        applyTypeButtonStyles();
         renderTable();
     });
 });
@@ -1912,11 +1824,16 @@ clearSearchBtn.addEventListener("click", () => {
 resetFiltersBtn.addEventListener("click", () => resetAllFilters(true));
 emptyResetBtn.addEventListener("click", () => resetAllFilters(true));
 
+// 用户手动修改地址栏 / 前进后退时，按 hash 恢复榜单与筛选条件
 window.addEventListener("hashchange", () => {
-    const hashKey = window.location.hash.replace("#", "").trim().toLowerCase();
-    if (RANKING_BOARDS[hashKey] && hashKey !== appState.activeBoard) {
-        switchBoard(hashKey, false);
-    }
+    if (window.location.hash === stateToHash()) return;
+    if (window.location.hash.startsWith("#list=")) { openSharedListFromHash(); return; }
+    const { board, params } = parseHash();
+    if (!RANKING_BOARDS[board]) return;
+    applyHashParams(params);
+    switchBoard(board, false);
+    syncControlsFromState();
+    renderTable();
 });
 
 // 深色 / 浅色主题切换（默认深色，记忆用户选择）
@@ -1935,6 +1852,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
         closeProfileDrawer();
         closeCompareModal();
+        closeListDrawer();
     }
 });
 
@@ -1949,12 +1867,16 @@ function bootstrapApp() {
         }
     });
 
-    const initialHash = window.location.hash.replace("#", "").trim().toLowerCase();
-    const startBoard = RANKING_BOARDS[initialHash] ? initialHash : "national";
+    const { board, params } = parseHash();
+    const startBoard = RANKING_BOARDS[board] ? board : "national";
+    if (RANKING_BOARDS[board]) applyHashParams(params);
 
-    updateSortIcons();
+    updateListBadge();
     switchBoard(startBoard, false);
+    syncControlsFromState();
+    renderTable();
     initUSMap();
+    if (window.location.hash.startsWith("#list=")) openSharedListFromHash();
 }
 
 bootstrapApp();

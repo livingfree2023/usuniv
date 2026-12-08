@@ -14,12 +14,21 @@
         })();
     </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="apple-touch-icon" href="favicon.svg">
-    <title>U.S. News 美国大学与专业排名全览 — 综合大学 · 法学院 · 6大本科专业</title>
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <title>2027 U.S. News 美国大学排名 · 费用、录取率与选校清单 — 中国留学生选校工具</title>
+    <meta name="description" content="2027 U.S. News 美国综合大学、法学院与 6 大本科专业排名，附每年费用（国际生口径）、录取率、SAT 区间、国际生占比；按预算和成绩筛选，建立冲刺 / 匹配 / 保底选校清单。">
+    <link rel="canonical" href="https://usa.leohou.org/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="2027 美国大学排名与选校工具（中国留学生版）">
+    <meta property="og:description" content="排名 + 费用 + 录取率 + 选校清单，一站完成美国本科选校。">
+    <meta property="og:url" content="https://usa.leohou.org/">
+    <meta property="og:image" content="https://usa.leohou.org/assets/icon-300.png">
     <!-- 引入 D3.js 与 TopoJSON 用于绘制标准美国各州边界与经纬度投影 -->
     <script defer src="assets/vendor/d3.min.js"></script>
     <script defer src="assets/vendor/topojson-client.min.js"></script>
     <!-- 应用数据与逻辑（defer：不阻塞首屏解析，按顺序在 d3 之后执行） -->
+    <script defer src="data/rankings.js"></script>
+    <script defer src="data/school-facts.js"></script>
     <script defer src="app.js"></script>
     <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -53,6 +62,22 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                         </svg>
                     </button>
+
+                    <button
+                        type="button"
+                        id="open-list-btn"
+                        class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-900 transition"
+                        title="我的选校清单（保存在本机浏览器）"
+                    >
+                        <span class="text-base leading-none">★</span>
+                        <span>我的清单</span>
+                        <span id="list-count-badge" class="hidden min-w-[1.25rem] px-1 py-px rounded-full bg-slate-900 text-white text-[11px] font-bold tabular-nums">0</span>
+                    </button>
+
+                    <a href="guide.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                        <span>📘</span>
+                        <span>留学指南</span>
+                    </a>
 
                     <button
                         type="button"
@@ -250,6 +275,38 @@
                 </div>
             </div>
 
+            <!-- 选校参考：预算、录取率与我的 SAT -->
+            <div class="grid grid-cols-2 lg:grid-cols-12 gap-3 items-end pt-3 border-t border-slate-100">
+                <div class="lg:col-span-3">
+                    <label for="cost-select" class="block text-xs font-semibold text-slate-600 tracking-wider mb-1.5">每年预算（国际生）</label>
+                    <select id="cost-select" class="w-full appearance-none pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
+                        <option value="ALL">不限</option>
+                        <option value="40">$4 万以下</option>
+                        <option value="60">$6 万以下</option>
+                        <option value="75">$7.5 万以下</option>
+                        <option value="90">$9 万以下</option>
+                    </select>
+                </div>
+                <div class="lg:col-span-3">
+                    <label for="admit-select" class="block text-xs font-semibold text-slate-600 tracking-wider mb-1.5">录取率</label>
+                    <select id="admit-select" class="w-full appearance-none pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
+                        <option value="ALL">不限</option>
+                        <option value="lt10">低于 10%</option>
+                        <option value="10_25">10% – 25%</option>
+                        <option value="25_50">25% – 50%</option>
+                        <option value="gt50">50% 以上</option>
+                    </select>
+                </div>
+                <div class="col-span-2 lg:col-span-6">
+                    <label for="my-sat-input" class="block text-xs font-semibold text-slate-600 tracking-wider mb-1.5">我的 SAT（选填，用于估算冲刺 / 匹配 / 保底）</label>
+                    <div class="flex items-center gap-2">
+                        <input id="my-sat-input" type="number" inputmode="numeric" min="400" max="1600" step="10" placeholder="例如 1500"
+                            class="w-32 sm:w-36 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        <p class="text-[11px] leading-snug text-slate-400">只按 SAT 与录取率粗估；国际生名额有限，实际难度通常更高。</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- 第二行筛选：排名区间快捷筛选 & 升降趋势过滤 -->
             <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <!-- 排名区间快捷按钮（动态随榜单变化） -->
@@ -403,13 +460,25 @@
                                     <span id="sort-icon-name" class="text-slate-300 text-[11px]">⇅</span>
                                 </div>
                             </th>
-                            <th scope="col" data-sort="location" class="hidden md:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[165px]">
+                            <th scope="col" data-sort="cost" title="每年总费用（学费+食宿+书本杂费），国际生口径" class="hidden md:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-3 text-xs font-bold tracking-wider text-slate-700 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span>年费用</span>
+                                    <span id="sort-icon-cost" class="text-slate-300 text-[11px]">⇅</span>
+                                </div>
+                            </th>
+                            <th scope="col" data-sort="admit" title="总录取率与 SAT 中间 50% 区间" class="hidden md:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-3 text-xs font-bold tracking-wider text-slate-700 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span>录取率</span>
+                                    <span id="sort-icon-admit" class="text-slate-300 text-[11px]">⇅</span>
+                                </div>
+                            </th>
+                            <th scope="col" data-sort="location" class="hidden xl:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[165px]">
                                 <div class="inline-flex items-center gap-1.5">
                                     <span>城市/州</span>
                                     <span id="sort-icon-location" class="text-slate-300 text-[11px]">⇅</span>
                                 </div>
                             </th>
-                            <th scope="col" data-sort="type" class="hidden md:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-3 text-xs font-bold uppercase tracking-wider text-slate-700 text-center w-24">
+                            <th scope="col" data-sort="type" class="hidden lg:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-3 text-xs font-bold uppercase tracking-wider text-slate-700 text-center w-24">
                                 <div class="inline-flex items-center justify-center gap-1.5">
                                     <span>私立/公立</span>
                                     <span id="sort-icon-type" class="text-slate-300 text-[11px]">⇅</span>
@@ -451,7 +520,8 @@
 
     <!-- 页脚 -->
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-2">
-        <p>数据来源：2027 U.S. News & World Report（涵盖综合大学 Top 100、法学院 Top 50+ 及本科 6 大专业核心排名）</p>
+        <p>排名：2027 U.S. News & World Report · 费用 / 录取 / 国际生等数据：美国教育部 College Scorecard（公立校费用按州外学费换算，仅供参考）</p>
+        <p><a href="guide.html" class="hover:text-blue-600 underline underline-offset-4">中国学生留学美国申请指南</a></p>
     </footer>
 
     <!-- ========================================================================= -->
@@ -479,7 +549,7 @@
     <!-- ========================================================================= -->
     <!-- 右侧滑出：跨榜单高校全景档案抽屉 (Cross-Ranking University Profile Drawer) -->
     <!-- ========================================================================= -->
-    <div id="profile-drawer-root" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div id="profile-drawer-root" class="fixed inset-0 z-[60] hidden" aria-modal="true" role="dialog">
         <div id="profile-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-sm opacity-0"></div>
         
         <div id="profile-drawer-panel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl border-l border-slate-200 flex flex-col translate-x-full">
@@ -499,18 +569,27 @@
                 </button>
             </div>
 
-            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2.5">
+            <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+                <button type="button" id="drawer-star-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 text-xs font-semibold transition shadow-sm">
+                    <span id="drawer-star-icon" class="text-base leading-none text-slate-400">☆</span>
+                    <span id="drawer-star-text">加入清单</span>
+                </button>
                 <a id="drawer-official-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">
-                    <span>🌐 访问学校官网</span>
+                    <span>🌐 官网</span>
                 </a>
                 <a id="drawer-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition shadow-sm">
-                    <span>📍 Google Maps 定位</span>
+                    <span>📍 地图</span>
+                </a>
+                <a id="drawer-page-link" href="#" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition shadow-sm" title="打开该校独立页面（可分享）">
+                    <span>🔗 独立页面</span>
                 </a>
             </div>
 
-            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                <div id="drawer-facts"></div>
+
                 <div class="flex items-center justify-between">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">U.S. News 全榜单战绩总览（共 8 项评估维度）</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">U.S. News 各榜单排名</h4>
                     <span id="drawer-ranked-count" class="text-xs font-semibold text-blue-600">上榜 6 项</span>
                 </div>
 
@@ -536,6 +615,28 @@
                 </button>
             </div>
             <div class="flex-1 overflow-auto p-3 sm:p-5" id="compare-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 我的选校清单抽屉 -->
+    <!-- ========================================================================= -->
+    <div id="list-drawer-root" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog" aria-labelledby="list-drawer-title">
+        <div id="list-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-sm opacity-0"></div>
+        <div id="list-drawer-panel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl border-l border-slate-200 flex flex-col translate-x-full">
+            <div class="theme-fixed px-5 py-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-start justify-between gap-3">
+                <div>
+                    <h3 id="list-drawer-title" class="text-lg font-bold">★ 我的选校清单</h3>
+                    <p id="list-drawer-subtitle" class="text-xs text-slate-300 mt-0.5">保存在本机浏览器，无需注册</p>
+                </div>
+                <button type="button" id="close-list-btn" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="关闭">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="list-drawer-actions" class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2"></div>
+            <div id="list-drawer-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5"></div>
         </div>
     </div>
 

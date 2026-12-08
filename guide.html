@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <script>
+        (function () {
+            let theme = "dark";
+            try { theme = localStorage.getItem("usuniv-theme") || "dark"; } catch (e) {}
+            if (theme === "dark") document.documentElement.classList.add("dark");
+        })();
+    </script>
+    <title>中国学生留学美国本科申请指南 · 时间线、标化、ED/EA、费用与签证</title>
+    <meta name="description" content="面向国际学校高中生与家长的美国本科申请指南：G9–G12 时间线、SAT/ACT 与托福雅思、ED/EA/RD 区别、费用与 need-blind 奖助学金、选校策略、F-1 签证与 OPT。">
+    <link rel="canonical" href="https://usa.leohou.org/guide.html">
+    <meta property="og:title" content="中国学生留学美国本科申请指南">
+    <meta property="og:description" content="时间线、标化与语言考试、ED/EA、费用与奖学金、选校策略、签证与 OPT，一页讲清。">
+    <meta property="og:url" content="https://usa.leohou.org/guide.html">
+    <meta property="og:image" content="https://usa.leohou.org/assets/icon-300.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+    <header class="theme-fixed bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+            <nav class="text-xs text-slate-400 mb-3"><a href="./" class="hover:text-white">← 返回排名总览</a></nav>
+            <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">中国学生留学美国本科申请指南</h1>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">写给国际学校的高中生和家长：从 9 年级到拿到录取，每一步要做什么、哪些概念必须弄清楚。</p>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- 目录 -->
+        <nav class="mb-8 p-4 rounded-2xl bg-white border border-slate-200" aria-label="目录">
+            <p class="text-xs font-bold text-slate-500 mb-2">目录</p>
+            <ol class="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm list-decimal list-inside text-blue-600">
+                <li><a href="#timeline" class="hover:underline">申请时间线（G9–G12）</a></li>
+                <li><a href="#rounds" class="hover:underline">ED / EA / REA / RD 的区别</a></li>
+                <li><a href="#tests" class="hover:underline">标化与语言考试</a></li>
+                <li><a href="#cost" class="hover:underline">费用与奖助学金</a></li>
+                <li><a href="#list" class="hover:underline">怎么选校：冲刺 / 匹配 / 保底</a></li>
+                <li><a href="#visa" class="hover:underline">F-1 签证与毕业后工作（OPT）</a></li>
+                <li><a href="#mistakes" class="hover:underline">常见误区</a></li>
+            </ol>
+        </nav>
+
+        <article class="space-y-10 text-[15px] leading-relaxed text-slate-700">
+
+            <section id="timeline" class="scroll-mt-6 space-y-4">
+                <h2 class="text-xl font-bold text-slate-900">1. 申请时间线（G9–G12）</h2>
+                <ol class="relative border-l-2 border-blue-200 ml-2 space-y-5">
+                    <li class="pl-5">
+                        <p class="font-bold text-slate-900">9–10 年级：打基础</p>
+                        <p>选好课程体系（AP / IB / A-Level）并保持成绩稳定；GPA 是整个申请里分量最重的部分。找到 1–2 个真正投入的课外方向，比参加很多零散活动更有说服力。</p>
+                    </li>
+                    <li class="pl-5">
+                        <p class="font-bold text-slate-900">10 年级暑假 – 11 年级：考试与选校</p>
+                        <p>完成托福 / 雅思 / 多邻国，开始准备 SAT 或 ACT（一般考 2–3 次）。用本站的筛选和 <a href="./" class="text-blue-600 underline underline-offset-4">我的清单</a> 列出 20–30 所意向学校，再逐步缩小。</p>
+                    </li>
+                    <li class="pl-5">
+                        <p class="font-bold text-slate-900">11 年级暑假：文书与名单</p>
+                        <p>写 Common App 主文书（650 词以内），整理活动列表，确定推荐老师。把清单缩小到 10–15 所，决定是否使用 ED / EA。</p>
+                    </li>
+                    <li class="pl-5">
+                        <p class="font-bold text-slate-900">12 年级 8 月 – 1 月：提交申请</p>
+                        <p>Common App 每年 8 月 1 日开放。早申（ED / EA）多数在 <strong>11 月 1 日或 11 月 15 日</strong>截止，12 月中旬出结果；常规（RD）多数在 <strong>1 月 1 日 – 1 月 15 日</strong>截止。需要申请资助的同学同期提交 CSS Profile。</p>
+                    </li>
+                    <li class="pl-5">
+                        <p class="font-bold text-slate-900">3 月底 – 5 月 1 日：比较录取、做决定</p>
+                        <p>常规录取结果多在 3 月底到 4 月初公布，<strong>5 月 1 日</strong>前确认入读并缴纳押金。之后办理 I-20 和 F-1 签证。</p>
+                    </li>
+                </ol>
+            </section>
+
+            <section id="rounds" class="scroll-mt-6 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">2. ED / EA / REA / RD 的区别</h2>
+                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr><th class="p-3 text-left whitespace-nowrap">轮次</th><th class="p-3 text-left">是否必须去</th><th class="p-3 text-left">说明</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr><td class="p-3 font-semibold whitespace-nowrap">ED 提前决定</td><td class="p-3">是（有约束力）</td><td class="p-3">只能 ED 一所；录取后必须入读并撤回其他申请。录取率通常明显高于 RD，适合"非它不可"的首选校。</td></tr>
+                            <tr><td class="p-3 font-semibold whitespace-nowrap">ED2</td><td class="p-3">是</td><td class="p-3">1 月截止的第二轮 ED，适合 ED 被拒或想晚一点决定的同学。</td></tr>
+                            <tr><td class="p-3 font-semibold whitespace-nowrap">EA 提前行动</td><td class="p-3">否</td><td class="p-3">早出结果、没有约束，可以同时申请多所 EA。</td></tr>
+                            <tr><td class="p-3 font-semibold whitespace-nowrap">REA / SCEA</td><td class="p-3">否</td><td class="p-3">限制性提前：没有约束，但早申阶段一般不能再申其他私立学校的 ED / EA（如哈佛、耶鲁、普林斯顿、斯坦福）。</td></tr>
+                            <tr><td class="p-3 font-semibold whitespace-nowrap">RD 常规</td><td class="p-3">否</td><td class="p-3">1 月初截止，3–4 月出结果，申请数量不限。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-sm text-slate-500">提示：ED 录取后必须入读，<strong>家里需要先确认能承担这所学校的费用</strong>。</p>
+            </section>
+
+            <section id="tests" class="scroll-mt-6 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">3. 标化与语言考试</h2>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>SAT / ACT：</strong>疫情后很多学校改为"可选提交"（Test-optional），但部分顶尖大学已经恢复要求提交，例如 MIT、哈佛、耶鲁、达特茅斯、布朗等。对国际生来说，<strong>一个有竞争力的分数仍然很有帮助</strong>。本站表格里的 "SAT 中间 50%" 就是该校录取学生的 25%–75% 分位区间。</li>
+                    <li><strong>语言成绩：</strong>母语非英语的申请者通常需要托福（TOEFL iBT）、雅思（IELTS）或多邻国（Duolingo）。竞争激烈的学校常见期望：托福 100+、雅思 7.0+、多邻国 125+。部分学校在英语授课满一定年限时可以免考。</li>
+                    <li><strong>AP / IB 成绩：</strong>能证明学术能力，入学后还可能抵学分。</li>
+                </ul>
+            </section>
+
+            <section id="cost" class="scroll-mt-6 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">4. 费用与奖助学金</h2>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>总费用：</strong>顶尖私立大学每年总费用（学费 + 食宿 + 杂费）普遍在 8.5–9.5 万美元。公立大学对国际生收取州外学费，总费用通常在 5–8 万美元。本站的"年费用"已经按国际生口径换算。</li>
+                    <li><strong>Need-blind 与 Need-aware：</strong>Need-blind 指录取时不看家庭经济情况。<strong>对国际生 need-blind 的学校非常少</strong>，目前主要是哈佛、耶鲁、普林斯顿、MIT、达特茅斯、布朗等，本站已在这些学校旁标注。其他学校对国际生是 need-aware：申请资助可能会影响录取。</li>
+                    <li><strong>公立大学：</strong>基本不给国际生需求型助学金，可能有少量奖学金（merit scholarship）。</li>
+                    <li><strong>申请资助：</strong>多数私立学校要求提交 CSS Profile 和家庭财务材料，截止时间通常与申请截止相同或更早。</li>
+                    <li><strong>资金证明：</strong>办理 I-20 时需要证明能负担至少一年的费用。</li>
+                </ul>
+            </section>
+
+            <section id="list" class="scroll-mt-6 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">5. 怎么选校：冲刺 / 匹配 / 保底</h2>
+                <p>常见的结构是总共 10–15 所：<strong>冲刺 3–5 所、匹配 4–6 所、保底 2–3 所</strong>。录取率低于 15% 的学校，对任何人来说都应当算作冲刺。</p>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>不要只看综合排名：</strong>想读计算机、工程、商科的同学，先看本站的本科专业排名，很多学校的专业实力远高于综合排名。</li>
+                    <li><strong>看适不适合自己：</strong>大城市还是小镇、学校规模、气候、离家距离、华人学生多少，都会影响四年的体验。</li>
+                    <li><strong>算清预算：</strong>用"每年预算"筛选，提前和家里确定能承担的范围。</li>
+                </ul>
+                <p class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900">在 <a href="./" class="underline underline-offset-4 font-semibold">排名总览</a> 页填写你的 SAT，系统会粗略标注冲刺 / 匹配 / 保底；点 ☆ 把学校加入清单，可以导出 CSV 或分享给家长和顾问。</p>
+            </section>
+
+            <section id="visa" class="scroll-mt-6 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">6. F-1 签证与毕业后工作（OPT）</h2>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>I-20 与 F-1：</strong>确认入读后，学校会签发 I-20；缴纳 SEVIS 费用后预约美国使领馆面签，办理 F-1 学生签证。</li>
+                    <li><strong>OPT：</strong>毕业后可以申请最长 12 个月的实习期（OPT）在美国工作。</li>
+                    <li><strong>STEM OPT：</strong>STEM 专业（如计算机、工程、数学、部分经济学项目）可再延长 24 个月，合计最长 3 年，对之后抽 H-1B 工作签证更有利。选专业时值得考虑。</li>
+                </ul>
+            </section>
+
+            <section id="mistakes" class="scroll-mt-6 space-y-3">
+                <h2 class="text-xl font-bold text-slate-900">7. 常见误区</h2>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li>清单里全是冲刺学校，没有保底。</li>
+                    <li>只看排名，不看专业、地理位置和费用。</li>
+                    <li>文书套模板，没有写出自己的经历和想法。</li>
+                    <li>ED 选了家里负担不起的学校。</li>
+                    <li>拖到 12 年级才开始准备标化和语言考试。</li>
+                </ul>
+            </section>
+
+            <p class="text-xs text-slate-400 border-t border-slate-200 pt-4">各校政策每年都可能调整（截止日期、标化要求、资助政策等），本页为一般性介绍，请以学校官网与 Common App 的最新信息为准。</p>
+        </article>
+    </main>
+
+    <footer class="max-w-3xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400">
+        <a href="./" class="hover:text-blue-600">← 返回 2027 U.S. News 美国大学与专业排名</a>
+    </footer>
+</body>
+</html>
