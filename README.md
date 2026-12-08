@@ -38,7 +38,16 @@ npm run build          # 复制 vendor → 生成学校页面 → 编译 CSS
 
 更新排名数据：编辑 `data/rankings.js`，然后 `npm run build`。
 
-更新 College Scorecard 数据：
+更新 College Scorecard 数据（推荐用官方批量文件，无频率限制）：
+
+```bash
+# 从 https://collegescorecard.ed.gov/data/ 下载 "Most Recent Institution-Level Data" 并解压
+node scripts/scorecard.mjs bulk Most-Recent-Cohorts-Institution.csv
+node scripts/scorecard.mjs build
+npm run build
+```
+
+或者通过 API 抓取：
 
 ```bash
 SCORECARD_API_KEY=你的key node scripts/scorecard.mjs fetch   # 免费申请 https://api.data.gov/signup/

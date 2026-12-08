@@ -96,6 +96,70 @@ async function fetchAll() {
     console.log("全部页面已缓存。");
 }
 
+// 官方批量下载文件（无频率限制）：https://collegescorecard.ed.gov/data/ → "Most Recent Institution-Level Data"
+// 把 CSV 转成与 API 相同字段名的行，写入 .cache/scorecard/bulk.json
+const CSV_COLUMNS = {
+    "id": "UNITID", "school.name": "INSTNM", "school.alias": "ALIAS", "school.state": "STABBR", "school.city": "CITY",
+    "school.locale": "LOCALE", "school.ownership": "CONTROL",
+    "latest.admissions.admission_rate.overall": "ADM_RATE",
+    "latest.admissions.sat_scores.25th_percentile.critical_reading": "SATVR25",
+    "latest.admissions.sat_scores.75th_percentile.critical_reading": "SATVR75",
+    "latest.admissions.sat_scores.25th_percentile.math": "SATMT25",
+    "latest.admissions.sat_scores.75th_percentile.math": "SATMT75",
+    "latest.admissions.act_scores.25th_percentile.cumulative": "ACTCM25",
+    "latest.admissions.act_scores.75th_percentile.cumulative": "ACTCM75",
+    "latest.admissions.test_requirements": "ADMCON7",
+    "latest.student.size": "UGDS",
+    "latest.student.demographics.race_ethnicity.non_resident_alien": "UGDS_NRA",
+    "latest.cost.attendance.academic_year": "COSTT4_A",
+    "latest.cost.tuition.in_state": "TUITIONFEE_IN",
+    "latest.cost.tuition.out_of_state": "TUITIONFEE_OUT",
+    "latest.earnings.10_yrs_after_entry.median": "MD_EARN_WNE_P10",
+    "latest.completion.consumer_rate": "C150_4",
+    "latest.student.retention_rate.four_year.full_time": "RET_FT4",
+};
+const TEXT_FIELDS = new Set(["school.name", "school.alias", "school.state", "school.city"]);
+
+function parseCsv(text) {
+    const rows = [];
+    let row = [], field = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) {
+            if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+            else field += c;
+        } else if (c === '"') q = true;
+        else if (c === ",") { row.push(field); field = ""; }
+        else if (c === "\n") { row.push(field.replace(/\r$/, "")); rows.push(row); row = []; field = ""; }
+        else field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows;
+}
+
+function importBulk(file) {
+    if (!file) { console.log("usage: node scripts/scorecard.mjs bulk Most-Recent-Cohorts-Institution.csv"); return; }
+    const [header, ...data] = parseCsv(fs.readFileSync(file, "utf8"));
+    const idx = Object.fromEntries(header.map((h, i) => [h.replace(/^﻿/, ""), i]));
+    const states = new Set(STATES.split(","));
+    const results = [];
+    for (const r of data) {
+        if (r.length < header.length) continue;
+        const row = {};
+        for (const [key, col] of Object.entries(CSV_COLUMNS)) {
+            const v = r[idx[col]];
+            row[key] = TEXT_FIELDS.has(key) ? (v === "NULL" ? null : v)
+                : (v === "" || v === "NULL" || v === "PrivacySuppressed" || isNaN(Number(v)) ? null : Number(v));
+        }
+        // 与 API 抓取相同的筛选条件
+        if (r[idx.HIGHDEG] !== "4" || ![1, 2].includes(row["school.ownership"]) || !(row["latest.student.size"] >= 900) || !states.has(row["school.state"])) continue;
+        results.push(row);
+    }
+    fs.mkdirSync(CACHE, { recursive: true });
+    fs.writeFileSync(path.join(CACHE, "bulk.json"), JSON.stringify({ metadata: { total: results.length, source: path.basename(file) }, results }));
+    console.log(`bulk: ${results.length} 所院校 → ${CACHE}/bulk.json`);
+}
+
 function loadUniMaster() {
     const src = fs.readFileSync("data/rankings.js", "utf8");
     const s = src.indexOf("const UNI_MASTER");
@@ -108,7 +172,10 @@ const round = (x, d = 0) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** 
 
 function build() {
     const rows = [];
-    for (const f of fs.readdirSync(CACHE).filter(f => f.endsWith(".json"))) {
+    // 有批量文件时只用批量文件（更完整），否则用 API 分页缓存
+    const files = fs.existsSync(path.join(CACHE, "bulk.json")) ? ["bulk.json"]
+        : fs.readdirSync(CACHE).filter(f => /^p\d+\.json$/.test(f));
+    for (const f of files) {
         rows.push(...JSON.parse(fs.readFileSync(path.join(CACHE, f), "utf8")).results);
     }
     const U = loadUniMaster();
@@ -173,5 +240,6 @@ function build() {
 
 const cmd = process.argv[2];
 if (cmd === "fetch") await fetchAll();
+else if (cmd === "bulk") importBulk(process.argv[3]);
 else if (cmd === "build") build();
-else console.log("usage: node scripts/scorecard.mjs fetch|build");
+else console.log("usage: node scripts/scorecard.mjs fetch|bulk <csv>|build");
