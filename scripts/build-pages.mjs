@@ -34,7 +34,7 @@ function pageHtml(uid, d) {
     const ranks = rankingsFor(uid, d.RANKING_BOARDS);
     const national = ranks.find(r => r.board.key === "national");
     const stateCn = d.STATE_NAMES[u.state] || u.state;
-    const url = `${SITE}/school/${uid}.html`;
+    const url = `${SITE}/school/${uid}`;
 
     const descParts = [
         national ? `2027 U.S. News 综合大学排名第 ${national.rank}` : null,
@@ -97,7 +97,7 @@ function pageHtml(uid, d) {
         <section class="space-y-3">
             <h2 class="text-base font-bold text-slate-900">${esc(stateCn)}的其他院校</h2>
             <div class="flex flex-wrap gap-2">
-                ${sameState.map(s => `<a href="${s.k}.html" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm text-slate-700 hover:border-blue-400 hover:text-blue-700 transition">${esc(s.v.nameCn)}<span class="text-slate-400 text-xs ml-1">${esc(s.v.shortEn)}${s.r ? ` · #${s.r.rank}` : ""}</span></a>`).join("")}
+                ${sameState.map(s => `<a href="${s.k}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm text-slate-700 hover:border-blue-400 hover:text-blue-700 transition">${esc(s.v.nameCn)}<span class="text-slate-400 text-xs ml-1">${esc(s.v.shortEn)}${s.r ? ` · #${s.r.rank}` : ""}</span></a>`).join("")}
             </div>
         </section>` : "";
 
@@ -164,7 +164,7 @@ function pageHtml(uid, d) {
         ${sameStateHtml}
         <section class="p-4 rounded-2xl bg-white border border-slate-200 text-sm leading-relaxed">
             <p class="font-semibold text-slate-900">正在准备申请？</p>
-            <p class="text-slate-600 mt-1">阅读 <a href="../guide.html" class="text-blue-600 underline underline-offset-4">中国学生留学美国申请指南</a>，了解时间线、标化与语言考试、ED/EA 以及奖学金政策。</p>
+            <p class="text-slate-600 mt-1">阅读 <a href="../guide" class="text-blue-600 underline underline-offset-4">中国学生留学美国申请指南</a>，了解时间线、标化与语言考试、ED/EA 以及奖学金政策。</p>
         </section>
     </main>
 
@@ -199,7 +199,7 @@ const uids = Object.keys(d.UNI_MASTER);
 for (const uid of uids) fs.writeFileSync(`school/${uid}.html`, pageHtml(uid, d));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`, `${SITE}/guide.html`, ...uids.map(u => `${SITE}/school/${u}.html`)];
+const urls = [`${SITE}/`, `${SITE}/guide`, ...uids.map(u => `${SITE}/school/${u}`)];
 fs.writeFileSync("sitemap.xml",
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") +

@@ -56,3 +56,9 @@ npm run build
 ```
 
 不设置 key 时使用 `DEMO_KEY`（每小时仅 10 次请求，脚本会自动断点续传）。
+
+## 本地预览
+
+```bash
+npm run serve          # http://localhost:8765，与 Cloudflare Pages 一样支持无扩展名链接（/guide、/school/mit）
+```

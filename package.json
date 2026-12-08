@@ -6,6 +6,7 @@
     "build:css": "tailwindcss -c tailwind.config.js -i src/site.css -o assets/site.css --minify",
     "build:vendor": "node scripts/copy-vendor.mjs",
     "build:pages": "node scripts/build-pages.mjs",
+    "serve": "node scripts/serve.mjs",
     "build": "npm run build:vendor && npm run build:pages && npm run build:css"
   },
   "devDependencies": {

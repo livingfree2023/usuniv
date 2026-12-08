@@ -1069,7 +1069,7 @@ function openProfileDrawer(uid) {
     document.getElementById("drawer-title-en").textContent = base.fullEn;
     document.getElementById("drawer-official-link").href = base.url;
     document.getElementById("drawer-maps-link").href = buildGoogleMapsUrl(base);
-    document.getElementById("drawer-page-link").href = `school/${uid}.html`;
+    document.getElementById("drawer-page-link").href = `school/${uid}`;
     drawerRoot.dataset.uid = uid;
     syncDrawerStar();
     document.getElementById("drawer-facts").innerHTML = renderFactsHtml(uid);
