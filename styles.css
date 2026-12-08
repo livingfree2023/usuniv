@@ -1,0 +1,80 @@
+html { -webkit-tap-highlight-color: transparent; }
+html.dark { color-scheme: dark; }
+/* 深色模式：白色卡片表面 → 深色表面（.theme-fixed 内保持原样） */
+html.dark .bg-white { background-color: rgb(var(--surface)); }
+html.dark .bg-white\/95 { background-color: rgb(var(--surface) / 0.95); }
+html.dark .focus\:bg-white:focus { background-color: rgb(var(--surface)); }
+input[type="checkbox"] { accent-color: #2563eb; }
+html.dark .type-btn.bg-white { background-color: rgb(var(--slate-300)); }
+.chip-row { scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+/* 自定义精致滚动条 */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: rgb(var(--slate-100));
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+    background: rgb(var(--slate-300));
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--slate-400));
+}
+/* 点击地图色块跳转到表格行时的脉冲高亮动画 */
+:root { --pulse-a: #fef08a; --pulse-b: #fde047; }
+html.dark { --pulse-a: rgba(250, 204, 21, 0.28); --pulse-b: rgba(250, 204, 21, 0.38); }
+@keyframes rowFlashHighlight {
+    0% {
+        background-color: var(--pulse-a);
+        box-shadow: inset 4px 0 0 #2563eb;
+    }
+    45% {
+        background-color: var(--pulse-b);
+        box-shadow: inset 4px 0 0 #2563eb;
+    }
+    100% {
+        background-color: transparent;
+        box-shadow: inset 0 0 0 transparent;
+    }
+}
+.row-highlight-pulse {
+    animation: rowFlashHighlight 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* 地图：州底色与色块描边随主题变化 */
+.us-state {
+    fill: rgb(var(--slate-200));
+    stroke: rgb(var(--surface));
+    stroke-width: 1.15px;
+}
+.us-state.is-active { fill: rgb(var(--blue-100)); }
+.us-state.is-selected { fill: rgb(var(--blue-200)); stroke: #3b82f6; }
+.pin-leader { stroke: rgb(var(--slate-500)); stroke-opacity: 0.45; }
+.uni-pin {
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+.uni-pin rect { stroke: rgb(var(--surface)); stroke-width: 1.15px; }
+.uni-pin.is-top10 rect { stroke: #fbbf24; stroke-width: 1.6px; }
+.uni-pin:hover rect {
+    stroke: rgb(var(--slate-900));
+    stroke-width: 1.8px;
+}
+.uni-pin:hover {
+    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.35));
+}
+/* 移动端：单指滑动页面，双指缩放地图 */
+#us-map-wrapper svg { touch-action: pan-x pan-y; }
+/* 右侧抽屉滑入过渡 */
+.drawer-backdrop {
+    transition: opacity 0.25s ease;
+}
+.drawer-panel {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
