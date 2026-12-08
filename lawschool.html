@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U.S. News 美国最佳法学院排名（Best Law Schools Top 50+）</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Inter & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 D3.js 与 TopoJSON 用于绘制标准美国各州边界与经纬度投影 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 等宽数字对齐，确保排名变化与上年排名列整齐美观 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* 自定义滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 点击地图色块跳转到表格行时的醒目脉冲高亮动画 */
+        @keyframes rowFlashHighlight {
+            0% {
+                background-color: #fef08a;
+                box-shadow: inset 4px 0 0 #2563eb;
+            }
+            45% {
+                background-color: #fde047;
+                box-shadow: inset 4px 0 0 #2563eb;
+            }
+            100% {
+                background-color: transparent;
+                box-shadow: inset 0 0 0 transparent;
+            }
+        }
+        .row-highlight-pulse {
+            animation: rowFlashHighlight 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* 地图色块悬停过渡与交互样式 */
+        .uni-pin {
+            cursor: pointer;
+            transition: filter 0.15s ease;
+        }
+        .uni-pin:hover rect {
+            stroke: #0f172a;
+            stroke-width: 1.8px;
+        }
+        .uni-pin:hover {
+            filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.32));
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 顶部导航/标题区 -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 mb-2">
+                        <span>⚖️ Best Law Schools (J.D.)</span>
+                        <span>•</span>
+                        <span>U.S. News 美国最佳法学院排名（Top 50+ / 53 所）</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                        U.S. News 美国最佳法学院排名（含传统 T14）
+                    </h1>
+                    <p class="text-sm text-slate-500 mt-1.5">
+                        点击法学院名称直达法学院官方网站，点击城市/州可在 Google Maps 中查看法学院地理位置。
+                    </p>
+                </div>
+
+                <!-- 统计概览卡片 -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start md:self-auto">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-center min-w-[78px]">
+                        <div class="text-xs text-slate-500 font-medium">当前显示</div>
+                        <div class="text-xl font-bold text-slate-900 tabular-nums" id="stat-total">53</div>
+                    </div>
+                    <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-center min-w-[78px]">
+                        <div class="text-xs text-indigo-600 font-medium">私立大学</div>
+                        <div class="text-xl font-bold text-indigo-700 tabular-nums" id="stat-private">31</div>
+                    </div>
+                    <div class="bg-emerald-50/60 border border-emerald-100 rounded-xl px-3.5 py-2.5 text-center min-w-[78px]">
+                        <div class="text-xs text-emerald-600 font-medium">公立大学</div>
+                        <div class="text-xl font-bold text-emerald-700 tabular-nums" id="stat-public">22</div>
+                    </div>
+                    <div class="bg-amber-50/60 border border-amber-100 rounded-xl px-3.5 py-2.5 text-center min-w-[84px]" title="当前筛选法学院较上一年平均排名变动（正数为平均上升名次）">
+                        <div class="text-xs text-amber-700 font-medium">平均变动</div>
+                        <div class="text-xl font-bold text-amber-800 tabular-nums" id="stat-avg-diff">+0.2</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+        <!-- 筛选与搜索控制栏 -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/90 space-y-4">
+            <!-- 第一行：搜索框、州选择、公私立按钮、重置按钮 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                
+                <!-- 关键词搜索框 -->
+                <div class="lg:col-span-4">
+                    <label for="search-input" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        搜索法学院 / 城市 / 州
+                    </label>
+                    <div class="relative">
+                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="输入中文名、英文全称、简称或城市..." 
+                            class="w-full pl-10 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        >
+                        <button 
+                            type="button" 
+                            id="clear-search-btn" 
+                            title="清除搜索"
+                            class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                        >
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 州（State）筛选下拉菜单 -->
+                <div class="lg:col-span-3">
+                    <label for="state-select" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        所在州 / 地区 (State)
+                    </label>
+                    <div class="relative">
+                        <select 
+                            id="state-select" 
+                            class="w-full appearance-none pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer"
+                        >
+                            <option value="ALL">全部州 / 地区 (All States)</option>
+                            <!-- 动态生成州选项 -->
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 私立 / 公立筛选分段按钮 -->
+                <div class="lg:col-span-3">
+                    <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        办学性质 (私立 / 公立)
+                    </span>
+                    <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl border border-slate-200/70" role="group" aria-label="办学性质筛选">
+                        <button type="button" data-type="ALL" class="type-btn active py-1.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-white text-slate-900 shadow-sm">
+                            全部
+                        </button>
+                        <button type="button" data-type="私立" class="type-btn py-1.5 px-2 text-xs sm:text-sm font-medium rounded-lg transition text-slate-600 hover:text-slate-900">
+                            私立
+                        </button>
+                        <button type="button" data-type="公立" class="type-btn py-1.5 px-2 text-xs sm:text-sm font-medium rounded-lg transition text-slate-600 hover:text-slate-900">
+                            公立
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 重置按钮 -->
+                <div class="lg:col-span-2 flex justify-end">
+                    <button 
+                        type="button" 
+                        id="reset-filters-btn"
+                        class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-2xs"
+                    >
+                        <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                        <span>重置筛选</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 第二行：排名区间快捷筛选 & 升降趋势过滤 -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- 排名区间快捷按钮 -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-semibold text-slate-500 mr-1">排名梯度：</span>
+                    <button type="button" data-range="ALL" class="range-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">
+                        全部 (53所)
+                    </button>
+                    <button type="button" data-range="T14" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100/70 transition">
+                        ⭐ 传统 T14 (1–14名)
+                    </button>
+                    <button type="button" data-range="TOP30" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                        Top 30
+                    </button>
+                    <button type="button" data-range="TOP50" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                        Top 50
+                    </button>
+                </div>
+
+                <!-- 升降趋势过滤 -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-semibold text-slate-500 mr-1">较上年变化：</span>
+                    <button type="button" data-trend="ALL" class="trend-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white transition">
+                        全部
+                    </button>
+                    <button type="button" data-trend="UP" class="trend-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-green-50 text-green-700 border border-green-200/70 hover:bg-green-100/70 transition">
+                        ▲ 排名上升
+                    </button>
+                    <button type="button" data-trend="DOWN" class="trend-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-700 border border-red-200/70 hover:bg-red-100/70 transition">
+                        ▼ 排名下降
+                    </button>
+                    <button type="button" data-trend="SAME" class="trend-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                        - 持平
+                    </button>
+                </div>
+            </div>
+
+            <!-- 图例说明栏 -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-medium text-slate-600">图例说明：</span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="text-[#16a34a] font-bold">▲</span> 较上一年上升
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="text-[#dc2626] font-bold">▼</span> 较上一年下降
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="text-[#9ca3af] font-bold">-</span> 持平
+                    </span>
+                    <span class="text-slate-400">括号内为上一年排名，点击表头可切换排序</span>
+                </div>
+                <div id="filter-status-text" class="text-slate-600 font-medium">
+                    显示全部 53 所法学院
+                </div>
+            </div>
+        </section>
+
+        <!-- 交互式美国法学院分布地图区域 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden" id="us-map-section">
+            <!-- 地图顶部标题与交互控制栏 -->
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span>全美法学院地理分布与排名视图</span>
+                            <span id="map-pin-count-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100 tabular-nums">53 所</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">
+                            色块内数字为 <strong class="font-semibold text-slate-700">当前最新排名</strong>；支持滚轮缩放与拖拽，点击色块平滑定位至下方表格行
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 地图右侧图例与缩放控制按钮 -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 self-start sm:self-auto">
+                    <!-- 私立/公立图例 -->
+                    <div class="flex items-center gap-2.5 text-xs bg-white px-3 py-1.5 rounded-xl border border-slate-200/80">
+                        <span class="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                            <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-flex items-center justify-center text-[9px] text-white font-bold">1</span>
+                            私立
+                        </span>
+                        <span class="text-slate-300">|</span>
+                        <span class="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                            <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-flex items-center justify-center text-[9px] text-white font-bold">7</span>
+                            公立
+                        </span>
+                    </div>
+
+                    <!-- 缩放按钮组 -->
+                    <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                        <button type="button" id="map-zoom-in" title="放大地图 (查看波士顿/纽约/华盛顿等密集区)" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-r border-slate-200 transition text-xs font-bold">
+                            +
+                        </button>
+                        <button type="button" id="map-zoom-out" title="缩小地图" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-r border-slate-200 transition text-xs font-bold">
+                            −
+                        </button>
+                        <button type="button" id="map-zoom-reset" title="重置地图缩放与位置" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition text-xs font-medium">
+                            重置视图
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 地图画布容器 -->
+            <div id="us-map-wrapper" class="relative w-full bg-gradient-to-b from-slate-50/70 to-blue-50/30 select-none overflow-hidden" style="height: clamp(320px, 44vw, 490px);">
+                <!-- 加载状态提示 -->
+                <div id="map-loading" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 z-10 pointer-events-none">
+                    <svg class="w-6 h-6 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>正在加载美国各州地理边界...</span>
+                </div>
+
+                <!-- 地图右下角快捷聚焦密集区按钮 -->
+                <div class="absolute bottom-3 right-3 z-10 flex flex-wrap items-center gap-1.5 bg-white/90 backdrop-blur-xs p-1.5 rounded-xl border border-slate-200/80 shadow-xs text-[11px]">
+                    <span class="text-slate-400 px-1 hidden sm:inline">快捷聚焦：</span>
+                    <button type="button" data-focus="NE" class="map-focus-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium transition">东北部走廊</button>
+                    <button type="button" data-focus="CA" class="map-focus-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium transition">加州</button>
+                    <button type="button" data-focus="GL" class="map-focus-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium transition">五大湖/中西部</button>
+                    <button type="button" data-focus="ALL" class="map-focus-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium transition">全美全景</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 地图悬浮 Tooltip（随鼠标跟随，挂载于 body 避免裁切） -->
+        <div id="map-tooltip" class="fixed z-50 pointer-events-none hidden opacity-0 transition-opacity duration-150 bg-slate-900/95 backdrop-blur-md text-white rounded-xl shadow-xl border border-slate-700/80 px-3.5 py-2.5 text-xs max-w-xs">
+            <div class="flex items-center justify-between gap-3 mb-1">
+                <span id="tt-rank-badge" class="inline-flex items-center gap-1 font-bold text-amber-300 tabular-nums">#1</span>
+                <span id="tt-type-badge" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">私立</span>
+            </div>
+            <div id="tt-name-cn" class="font-bold text-sm text-white leading-snug">耶鲁大学法学院（Yale）</div>
+            <div id="tt-name-en" class="text-[11px] text-slate-300 truncate mt-0.5">Yale Law School</div>
+            <div class="mt-2 pt-1.5 border-t border-slate-700/80 flex items-center justify-between gap-3 text-[11px] text-slate-300">
+                <span id="tt-location">📍 New Haven, CT</span>
+                <span class="text-blue-300 font-medium">点击跳转至表格行 →</span>
+            </div>
+        </div>
+
+        <!-- 排名数据表格卡片 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <div class="overflow-x-auto max-h-[72vh]">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50/95 backdrop-blur sticky top-0 z-10 border-b border-slate-200 select-none">
+                        <tr>
+                            <th scope="col" data-sort="rank" class="sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 pl-5 pr-3 text-xs font-bold uppercase tracking-wider text-slate-700 w-44 sm:w-52">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span>排名 <span class="font-normal text-slate-400">（上年排名）</span></span>
+                                    <span id="sort-icon-rank" class="text-blue-600 text-[11px]">▲</span>
+                                </div>
+                            </th>
+                            <th scope="col" data-sort="name" class="sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[260px]">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span>法学院名称（简称）</span>
+                                    <span id="sort-icon-name" class="text-slate-300 text-[11px]">⇅</span>
+                                </div>
+                            </th>
+                            <th scope="col" data-sort="location" class="sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[180px]">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span>城市/州</span>
+                                    <span id="sort-icon-location" class="text-slate-300 text-[11px]">⇅</span>
+                                </div>
+                            </th>
+                            <th scope="col" data-sort="type" class="sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 pl-4 pr-5 text-xs font-bold uppercase tracking-wider text-slate-700 text-center w-28">
+                                <div class="inline-flex items-center justify-center gap-1.5">
+                                    <span>私立/公立</span>
+                                    <span id="sort-icon-type" class="text-slate-300 text-[11px]">⇅</span>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- 由 JavaScript 动态渲染 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 空搜索结果提示状态 -->
+            <div id="empty-state" class="hidden py-16 px-4 text-center">
+                <div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-slate-900">未找到匹配的法学院</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                    当前筛选条件下没有符合的法学院，请尝试切换其他州、办学性质或清空搜索关键词。
+                </p>
+                <button 
+                    type="button" 
+                    id="empty-reset-btn"
+                    class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-2xs"
+                >
+                    清除所有筛选条件
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-2">
+        <p>数据来源：U.S. News & World Report Best Law Schools（涵盖第 1 至并列第 50 名共 53 所法学院）</p>
+        <p>注：排名数字不再标注“并列”，括号内数值为上一年榜单对应名次。</p>
+    </footer>
+
+    <script>
+        /**
+         * U.S. News 美国最佳法学院 Top 50+ 完整数据集（共 53 所，涵盖第 1 至并列第 50 名）
+         * 字段说明：
+         * - rankCurrent: 最新排名
+         * - rankPrev: 上一年对比排名
+         * - nameCn: 中文全称
+         * - shortEn: 英文简称
+         * - fullEn: 法学院英文官方全称（含冠名，用于精准 Google Maps 搜索定位与检索）
+         * - city: 所在城市
+         * - state: 州/特区代码
+         * - type: "私立" 或 "公立"
+         * - url: 法学院官方主页 URL
+         */
+        const LAW_SCHOOLS = [
+            { id: "l1", lat: 41.3121, lng: -72.9280, rankCurrent: 1, rankPrev: 1, nameCn: "耶鲁大学法学院", shortEn: "Yale", fullEn: "Yale Law School", city: "New Haven", state: "CT", type: "私立", url: "https://law.yale.edu" },
+            { id: "l2", lat: 37.4241, lng: -122.1674, rankCurrent: 1, rankPrev: 1, nameCn: "斯坦福大学法学院", shortEn: "Stanford", fullEn: "Stanford Law School", city: "Stanford", state: "CA", type: "私立", url: "https://law.stanford.edu" },
+            { id: "l3", lat: 41.7858, lng: -87.5993, rankCurrent: 3, rankPrev: 3, nameCn: "芝加哥大学法学院", shortEn: "UChicago", fullEn: "University of Chicago Law School", city: "Chicago", state: "IL", type: "私立", url: "https://www.law.uchicago.edu" },
+            { id: "l4", lat: 42.3782, lng: -71.1190, rankCurrent: 4, rankPrev: 4, nameCn: "哈佛大学法学院", shortEn: "Harvard", fullEn: "Harvard Law School", city: "Cambridge", state: "MA", type: "私立", url: "https://hls.harvard.edu" },
+            { id: "l5", lat: 35.9985, lng: -78.9436, rankCurrent: 4, rankPrev: 4, nameCn: "杜克大学法学院", shortEn: "Duke", fullEn: "Duke University School of Law", city: "Durham", state: "NC", type: "私立", url: "https://law.duke.edu" },
+            { id: "l6", lat: 39.9535, lng: -75.1924, rankCurrent: 4, rankPrev: 4, nameCn: "宾夕法尼亚大学凯里法学院", shortEn: "UPenn Carey", fullEn: "University of Pennsylvania Carey Law School", city: "Philadelphia", state: "PA", type: "私立", url: "https://www.law.upenn.edu" },
+            { id: "l7", lat: 38.0531, lng: -78.5103, rankCurrent: 4, rankPrev: 4, nameCn: "弗吉尼亚大学法学院", shortEn: "UVA", fullEn: "University of Virginia School of Law", city: "Charlottesville", state: "VA", type: "公立", url: "https://www.law.virginia.edu" },
+            { id: "l8", lat: 40.8069, lng: -73.9602, rankCurrent: 8, rankPrev: 8, nameCn: "哥伦比亚大学法学院", shortEn: "Columbia", fullEn: "Columbia Law School", city: "New York", state: "NY", type: "私立", url: "https://www.law.columbia.edu" },
+            { id: "l9", lat: 40.7305, lng: -73.9993, rankCurrent: 9, rankPrev: 9, nameCn: "纽约大学法学院", shortEn: "NYU", fullEn: "New York University School of Law", city: "New York", state: "NY", type: "私立", url: "https://www.law.nyu.edu" },
+            { id: "l10", lat: 41.8966, lng: -87.6195, rankCurrent: 9, rankPrev: 9, nameCn: "西北大学普利兹克法学院", shortEn: "Northwestern", fullEn: "Northwestern Pritzker School of Law", city: "Chicago", state: "IL", type: "私立", url: "https://www.law.northwestern.edu" },
+            { id: "l11", lat: 42.2747, lng: -83.7405, rankCurrent: 9, rankPrev: 10, nameCn: "密歇根大学法学院", shortEn: "UMich", fullEn: "University of Michigan Law School", city: "Ann Arbor", state: "MI", type: "公立", url: "https://michigan.law.umich.edu" },
+            { id: "l12", lat: 37.8698, lng: -122.2535, rankCurrent: 12, rankPrev: 12, nameCn: "加州大学伯克利分校法学院", shortEn: "UC Berkeley", fullEn: "UC Berkeley School of Law", city: "Berkeley", state: "CA", type: "公立", url: "https://www.law.berkeley.edu" },
+            { id: "l13", lat: 34.0728, lng: -118.4384, rankCurrent: 13, rankPrev: 13, nameCn: "加州大学洛杉矶分校法学院", shortEn: "UCLA", fullEn: "UCLA School of Law", city: "Los Angeles", state: "CA", type: "公立", url: "https://law.ucla.edu" },
+            { id: "l14", lat: 42.4437, lng: -76.4856, rankCurrent: 14, rankPrev: 14, nameCn: "康奈尔大学法学院", shortEn: "Cornell", fullEn: "Cornell Law School", city: "Ithaca", state: "NY", type: "私立", url: "https://www.lawschool.cornell.edu" },
+            { id: "l15", lat: 38.8981, lng: -77.0131, rankCurrent: 14, rankPrev: 14, nameCn: "乔治城大学法律中心", shortEn: "Georgetown", fullEn: "Georgetown University Law Center", city: "Washington", state: "D.C.", type: "私立", url: "https://www.law.georgetown.edu" },
+            { id: "l16", lat: 38.6494, lng: -90.3125, rankCurrent: 14, rankPrev: 16, nameCn: "圣路易斯华盛顿大学法学院", shortEn: "WashU", fullEn: "Washington University School of Law", city: "St. Louis", state: "MO", type: "私立", url: "https://law.washu.edu" },
+            { id: "l17", lat: 30.2877, lng: -97.7311, rankCurrent: 14, rankPrev: 16, nameCn: "德克萨斯大学奥斯汀分校法学院", shortEn: "UT Austin", fullEn: "University of Texas at Austin School of Law", city: "Austin", state: "TX", type: "公立", url: "https://law.utexas.edu" },
+            { id: "l18", lat: 36.1483, lng: -86.8005, rankCurrent: 18, rankPrev: 19, nameCn: "范德堡大学法学院", shortEn: "Vanderbilt", fullEn: "Vanderbilt University Law School", city: "Nashville", state: "TN", type: "私立", url: "https://law.vanderbilt.edu" },
+            { id: "l19", lat: 33.9547, lng: -83.3749, rankCurrent: 19, rankPrev: 20, nameCn: "佐治亚大学法学院", shortEn: "UGA", fullEn: "University of Georgia School of Law", city: "Athens", state: "GA", type: "公立", url: "https://www.law.uga.edu" },
+            { id: "l20", lat: 41.6989, lng: -86.2351, rankCurrent: 20, rankPrev: 20, nameCn: "圣母大学法学院", shortEn: "Notre Dame", fullEn: "Notre Dame Law School", city: "Notre Dame", state: "IN", type: "私立", url: "https://law.nd.edu" },
+            { id: "l21", lat: 35.9082, lng: -79.0429, rankCurrent: 20, rankPrev: 20, nameCn: "北卡罗来纳大学教堂山分校法学院", shortEn: "UNC", fullEn: "University of North Carolina School of Law", city: "Chapel Hill", state: "NC", type: "公立", url: "https://law.unc.edu" },
+            { id: "l22", lat: 34.0188, lng: -118.2846, rankCurrent: 20, rankPrev: 16, nameCn: "南加州大学古尔德法学院", shortEn: "USC Gould", fullEn: "USC Gould School of Law", city: "Los Angeles", state: "CA", type: "私立", url: "https://gould.usc.edu" },
+            { id: "l23", lat: 44.9729, lng: -93.2435, rankCurrent: 20, rankPrev: 16, nameCn: "明尼苏达大学法学院", shortEn: "Minnesota", fullEn: "University of Minnesota Law School", city: "Minneapolis", state: "MN", type: "公立", url: "https://law.umn.edu" },
+            { id: "l24", lat: 42.3508, lng: -71.1098, rankCurrent: 24, rankPrev: 24, nameCn: "波士顿大学法学院", shortEn: "Boston University", fullEn: "Boston University School of Law", city: "Boston", state: "MA", type: "私立", url: "https://www.bu.edu/law" },
+            { id: "l25", lat: 29.6494, lng: -82.3592, rankCurrent: 24, rankPrev: 28, nameCn: "佛罗里达大学莱文法学院", shortEn: "UF Levin", fullEn: "University of Florida Levin College of Law", city: "Gainesville", state: "FL", type: "公立", url: "https://www.law.ufl.edu" },
+            { id: "l26", lat: 39.9979, lng: -83.0086, rankCurrent: 26, rankPrev: 22, nameCn: "俄亥俄州立大学莫里茨法学院", shortEn: "Ohio State Moritz", fullEn: "Ohio State University Moritz College of Law", city: "Columbus", state: "OH", type: "公立", url: "https://moritzlaw.osu.edu" },
+            { id: "l27", lat: 42.3418, lng: -71.1866, rankCurrent: 27, rankPrev: 28, nameCn: "波士顿学院法学院", shortEn: "Boston College", fullEn: "Boston College Law School", city: "Newton", state: "MA", type: "私立", url: "https://www.bc.edu/law" },
+            { id: "l28", lat: 38.8984, lng: -77.0449, rankCurrent: 27, rankPrev: 31, nameCn: "乔治华盛顿大学法学院", shortEn: "George Washington", fullEn: "George Washington University Law School", city: "Washington", state: "D.C.", type: "私立", url: "https://www.law.gwu.edu" },
+            { id: "l29", lat: 33.2102, lng: -87.5356, rankCurrent: 29, rankPrev: 36, nameCn: "阿拉巴马大学法学院", shortEn: "Alabama", fullEn: "University of Alabama School of Law", city: "Tuscaloosa", state: "AL", type: "公立", url: "https://www.law.ua.edu" },
+            { id: "l30", lat: 40.7717, lng: -73.9852, rankCurrent: 30, rankPrev: 33, nameCn: "福特汉姆大学法学院", shortEn: "Fordham", fullEn: "Fordham University School of Law", city: "New York", state: "NY", type: "私立", url: "https://www.fordham.edu/law" },
+            { id: "l31", lat: 33.7908, lng: -84.3245, rankCurrent: 30, rankPrev: 36, nameCn: "埃默里大学法学院", shortEn: "Emory", fullEn: "Emory University School of Law", city: "Atlanta", state: "GA", type: "私立", url: "https://law.emory.edu" },
+            { id: "l32", lat: 36.1354, lng: -80.2782, rankCurrent: 30, rankPrev: 22, nameCn: "维克森林大学法学院", shortEn: "Wake Forest", fullEn: "Wake Forest University School of Law", city: "Winston-Salem", state: "NC", type: "私立", url: "https://law.wfu.edu" },
+            { id: "l33", lat: 37.7867, lng: -79.4451, rankCurrent: 30, rankPrev: 33, nameCn: "华盛顿与李大学法学院", shortEn: "Washington and Lee", fullEn: "Washington and Lee University School of Law", city: "Lexington", state: "VA", type: "私立", url: "https://law.wlu.edu" },
+            { id: "l34", lat: 33.4525, lng: -112.0685, rankCurrent: 34, rankPrev: 36, nameCn: "亚利桑那州立大学奥康纳法学院", shortEn: "ASU O'Connor", fullEn: "Arizona State University Sandra Day O'Connor College of Law", city: "Phoenix", state: "AZ", type: "公立", url: "https://law.asu.edu" },
+            { id: "l35", lat: 40.2464, lng: -111.6476, rankCurrent: 34, rankPrev: 28, nameCn: "杨百翰大学克拉克法学院", shortEn: "BYU Clark", fullEn: "Brigham Young University J. Reuben Clark Law School", city: "Provo", state: "UT", type: "私立", url: "https://law.byu.edu" },
+            { id: "l36", lat: 40.1041, lng: -88.2314, rankCurrent: 36, rankPrev: 36, nameCn: "伊利诺伊大学厄巴纳-香槟分校法学院", shortEn: "UIUC", fullEn: "University of Illinois College of Law", city: "Champaign", state: "IL", type: "公立", url: "https://law.illinois.edu" },
+            { id: "l37", lat: 43.0744, lng: -89.4021, rankCurrent: 36, rankPrev: 31, nameCn: "威斯康星大学麦迪逊分校法学院", shortEn: "Wisconsin", fullEn: "University of Wisconsin Law School", city: "Madison", state: "WI", type: "公立", url: "https://law.wisc.edu" },
+            { id: "l38", lat: 39.1653, lng: -86.5245, rankCurrent: 38, rankPrev: 45, nameCn: "印第安纳大学摩利尔法学院", shortEn: "Indiana Maurer", fullEn: "Indiana University Maurer School of Law", city: "Bloomington", state: "IN", type: "公立", url: "https://law.indiana.edu" },
+            { id: "l39", lat: 41.6621, lng: -91.5471, rankCurrent: 38, rankPrev: 36, nameCn: "爱荷华大学法学院", shortEn: "Iowa", fullEn: "University of Iowa College of Law", city: "Iowa City", state: "IA", type: "公立", url: "https://law.uiowa.edu" },
+            { id: "l40", lat: 37.2654, lng: -76.7061, rankCurrent: 38, rankPrev: 33, nameCn: "威廉玛丽法学院", shortEn: "William & Mary", fullEn: "William & Mary Law School", city: "Williamsburg", state: "VA", type: "公立", url: "https://law.wm.edu" },
+            { id: "l41", lat: 38.8849, lng: -77.1008, rankCurrent: 41, rankPrev: 28, nameCn: "乔治梅森大学斯卡利亚法学院", shortEn: "George Mason Scalia", fullEn: "George Mason University Antonin Scalia Law School", city: "Arlington", state: "VA", type: "公立", url: "https://www.law.gmu.edu" },
+            { id: "l42", lat: 32.7538, lng: -97.3264, rankCurrent: 41, rankPrev: 26, nameCn: "德克萨斯农工大学法学院", shortEn: "Texas A&M", fullEn: "Texas A&M University School of Law", city: "Fort Worth", state: "TX", type: "公立", url: "https://law.tamu.edu" },
+            { id: "l43", lat: 33.6462, lng: -117.8384, rankCurrent: 41, rankPrev: 42, nameCn: "加州大学尔湾分校法学院", shortEn: "UC Irvine", fullEn: "UC Irvine School of Law", city: "Irvine", state: "CA", type: "公立", url: "https://www.law.uci.edu" },
+            { id: "l44", lat: 32.8458, lng: -96.7873, rankCurrent: 44, rankPrev: 42, nameCn: "南卫理公会大学戴德曼法学院", shortEn: "SMU Dedman", fullEn: "SMU Dedman School of Law", city: "Dallas", state: "TX", type: "私立", url: "https://www.smu.edu/law" },
+            { id: "l45", lat: 34.0419, lng: -118.7082, rankCurrent: 45, rankPrev: 49, nameCn: "佩珀代因大学卡鲁索法学院", shortEn: "Pepperdine Caruso", fullEn: "Pepperdine Caruso School of Law", city: "Malibu", state: "CA", type: "私立", url: "https://law.pepperdine.edu" },
+            { id: "l46", lat: 40.0365, lng: -75.3441, rankCurrent: 45, rankPrev: 49, nameCn: "维拉诺瓦大学查尔斯威格法学院", shortEn: "Villanova", fullEn: "Villanova University Charles Widger School of Law", city: "Villanova", state: "PA", type: "私立", url: "https://www1.villanova.edu/university/law.html" },
+            { id: "l47", lat: 40.0018, lng: -105.2624, rankCurrent: 47, rankPrev: 45, nameCn: "科罗拉多大学博尔德分校法学院", shortEn: "Colorado", fullEn: "University of Colorado Law School", city: "Boulder", state: "CO", type: "公立", url: "https://www.colorado.edu/law" },
+            { id: "l48", lat: 30.4402, lng: -84.2869, rankCurrent: 48, rankPrev: 48, nameCn: "佛罗里达州立大学法学院", shortEn: "Florida State", fullEn: "Florida State University College of Law", city: "Tallahassee", state: "FL", type: "公立", url: "https://law.fsu.edu" },
+            { id: "l49", lat: 39.9793, lng: -75.1585, rankCurrent: 48, rankPrev: 55, nameCn: "天普大学比斯利法学院", shortEn: "Temple Beasley", fullEn: "Temple University Beasley School of Law", city: "Philadelphia", state: "PA", type: "公立", url: "https://law.temple.edu" },
+            { id: "l50", lat: 31.5471, lng: -97.1095, rankCurrent: 50, rankPrev: 45, nameCn: "贝勒大学法学院", shortEn: "Baylor", fullEn: "Baylor University School of Law", city: "Waco", state: "TX", type: "私立", url: "https://law.baylor.edu" },
+            { id: "l51", lat: 40.6926, lng: -73.9901, rankCurrent: 50, rankPrev: 55, nameCn: "布鲁克林法学院", shortEn: "Brooklyn Law", fullEn: "Brooklyn Law School", city: "Brooklyn", state: "NY", type: "私立", url: "https://www.brooklaw.edu" },
+            { id: "l52", lat: 47.6593, lng: -122.3016, rankCurrent: 50, rankPrev: 45, nameCn: "华盛顿大学法学院", shortEn: "UW Law", fullEn: "University of Washington School of Law", city: "Seattle", state: "WA", type: "公立", url: "https://www.law.uw.edu" },
+            { id: "l53", lat: 33.7885, lng: -84.3879, rankCurrent: 50, rankPrev: 55, nameCn: "佐治亚州立大学法学院", shortEn: "Georgia State", fullEn: "Georgia State University College of Law", city: "Atlanta", state: "GA", type: "公立", url: "https://law.gsu.edu" }
+        ];
+
+        // 美国州代码中文参考名称映射（覆盖全部 53 所法学院所在的 24 个州及特区）
+        const STATE_NAMES = {
+            "AL": "阿拉巴马州",
+            "AZ": "亚利桑那州",
+            "CA": "加利福尼亚州",
+            "CO": "科罗拉多州",
+            "CT": "康涅狄格州",
+            "D.C.": "华盛顿哥伦比亚特区",
+            "FL": "佛罗里达州",
+            "GA": "佐治亚州",
+            "IA": "爱荷华州",
+            "IL": "伊利诺伊州",
+            "IN": "印第安纳州",
+            "MA": "马萨诸塞州",
+            "MI": "密歇根州",
+            "MN": "明尼苏达州",
+            "MO": "密苏里州",
+            "NC": "北卡罗来纳州",
+            "NY": "纽约州",
+            "OH": "俄亥俄州",
+            "PA": "宾夕法尼亚州",
+            "TN": "田纳西州",
+            "TX": "德克萨斯州",
+            "UT": "犹他州",
+            "VA": "弗吉尼亚州",
+            "WA": "华盛顿州",
+            "WI": "威斯康星州"
+        };
+
+        // 应用状态管理
+        const state = {
+            selectedState: "ALL",
+            selectedType: "ALL",
+            selectedRange: "ALL",
+            selectedTrend: "ALL",
+            searchQuery: "",
+            sortBy: "rank",     // "rank" | "name" | "location" | "type"
+            sortOrder: "asc"    // "asc" | "desc"
+        };
+
+        // DOM 元素引用
+        const tbody = document.getElementById("ranking-tbody");
+        const emptyState = document.getElementById("empty-state");
+        const stateSelect = document.getElementById("state-select");
+        const searchInput = document.getElementById("search-input");
+        const clearSearchBtn = document.getElementById("clear-search-btn");
+        const resetFiltersBtn = document.getElementById("reset-filters-btn");
+        const emptyResetBtn = document.getElementById("empty-reset-btn");
+        const typeButtons = document.querySelectorAll(".type-btn");
+        const rangeButtons = document.querySelectorAll(".range-btn");
+        const trendButtons = document.querySelectorAll(".trend-btn");
+        const sortHeaders = document.querySelectorAll(".sort-header");
+        const statTotal = document.getElementById("stat-total");
+        const statPrivate = document.getElementById("stat-private");
+        const statPublic = document.getElementById("stat-public");
+        const statAvgDiff = document.getElementById("stat-avg-diff");
+        const filterStatusText = document.getElementById("filter-status-text");
+
+        /**
+         * 初始化州筛选下拉列表（按字母序排列，并统计每个州的法学院数量）
+         */
+        function initStateDropdown() {
+            const stateCounts = {};
+            LAW_SCHOOLS.forEach(school => {
+                stateCounts[school.state] = (stateCounts[school.state] || 0) + 1;
+            });
+
+            const sortedStates = Object.keys(stateCounts).sort((a, b) => a.localeCompare(b));
+
+            sortedStates.forEach(st => {
+                const option = document.createElement("option");
+                option.value = st;
+                const cnName = STATE_NAMES[st] ? ` - ${STATE_NAMES[st]}` : "";
+                option.textContent = `${st}${cnName} (${stateCounts[st]}所)`;
+                stateSelect.appendChild(option);
+            });
+        }
+
+        /**
+         * 更新表头排序指示图标
+         */
+        function updateSortIcons() {
+            const fields = ["rank", "name", "location", "type"];
+            fields.forEach(f => {
+                const iconEl = document.getElementById(`sort-icon-${f}`);
+                if (!iconEl) return;
+                if (state.sortBy === f) {
+                    iconEl.textContent = state.sortOrder === "asc" ? "▲" : "▼";
+                    iconEl.classList.remove("text-slate-300");
+                    iconEl.classList.add("text-blue-600");
+                } else {
+                    iconEl.textContent = "⇅";
+                    iconEl.classList.remove("text-blue-600");
+                    iconEl.classList.add("text-slate-300");
+                }
+            });
+        }
+
+        /**
+         * 计算排名变化并返回带样式的 HTML 片段
+         * 规则：数字越小排名越高，因此 rankCurrent < rankPrev 为上升（绿色上箭头）
+         */
+        function renderRankCell(rankCurrent, rankPrev) {
+            const diff = rankPrev - rankCurrent;
+            let indicatorHtml = "";
+
+            if (diff > 0) {
+                indicatorHtml = `<span class="inline-flex items-center gap-0.5 text-[#16a34a] font-semibold text-xs bg-green-50 border border-green-200/70 px-1.5 py-0.5 rounded" title="较上一年上升 ${diff} 位">▲ ${diff}</span>`;
+            } else if (diff < 0) {
+                indicatorHtml = `<span class="inline-flex items-center gap-0.5 text-[#dc2626] font-semibold text-xs bg-red-50 border border-red-200/70 px-1.5 py-0.5 rounded" title="较上一年下降 ${Math.abs(diff)} 位">▼ ${Math.abs(diff)}</span>`;
+            } else {
+                indicatorHtml = `<span class="inline-flex items-center justify-center text-[#9ca3af] font-bold text-xs bg-slate-100 border border-slate-200/70 px-2 py-0.5 rounded" title="与上一年持平">-</span>`;
+            }
+
+            const rankNumClass = rankCurrent <= 3 
+                ? "inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm" 
+                : (rankCurrent <= 14 
+                    ? "inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/80 font-bold text-sm"
+                    : "inline-block min-w-[2rem] text-center font-bold text-slate-900 text-base");
+
+            return `
+                <div class="flex items-center gap-2 tabular-nums">
+                    <span class="${rankNumClass}">${rankCurrent}</span>
+                    ${indicatorHtml}
+                    <span class="text-xs text-slate-400 font-medium">（上年 ${rankPrev}）</span>
+                </div>
+            `;
+        }
+
+        /**
+         * 构造 Google Maps 搜索链接
+         */
+        function buildGoogleMapsUrl(school) {
+            const query = encodeURIComponent(`${school.fullEn}, ${school.city}, ${school.state}`);
+            return `https://www.google.com/maps/search/?api=1&query=${query}`;
+        }
+
+        /**
+         * 渲染主表格及统计状态
+         */
+        function renderTable() {
+            const query = state.searchQuery.trim().toLowerCase();
+
+            // 1. 过滤数据
+            const filtered = LAW_SCHOOLS.filter(school => {
+                // 州过滤
+                if (state.selectedState !== "ALL" && school.state !== state.selectedState) {
+                    return false;
+                }
+                // 私立/公立过滤
+                if (state.selectedType !== "ALL" && school.type !== state.selectedType) {
+                    return false;
+                }
+                // 排名区间过滤
+                if (state.selectedRange === "T14" && school.rankCurrent > 14) return false;
+                if (state.selectedRange === "TOP30" && school.rankCurrent > 30) return false;
+                if (state.selectedRange === "TOP50" && school.rankCurrent > 50) return false;
+
+                // 升降趋势过滤
+                const diff = school.rankPrev - school.rankCurrent;
+                if (state.selectedTrend === "UP" && diff <= 0) return false;
+                if (state.selectedTrend === "DOWN" && diff >= 0) return false;
+                if (state.selectedTrend === "SAME" && diff !== 0) return false;
+
+                // 搜索关键词过滤
+                if (query) {
+                    const matchCn = school.nameCn.toLowerCase().includes(query);
+                    const matchShort = school.shortEn.toLowerCase().includes(query);
+                    const matchFull = school.fullEn.toLowerCase().includes(query);
+                    const matchCity = school.city.toLowerCase().includes(query);
+                    const matchState = school.state.toLowerCase().includes(query);
+                    const stateCn = (STATE_NAMES[school.state] || "").toLowerCase();
+                    const matchStateCn = stateCn.includes(query);
+                    if (!matchCn && !matchShort && !matchFull && !matchCity && !matchState && !matchStateCn) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+
+            // 2. 排序数据
+            const sorted = [...filtered].sort((a, b) => {
+                let cmp = 0;
+                if (state.sortBy === "rank") {
+                    cmp = a.rankCurrent - b.rankCurrent || a.shortEn.localeCompare(b.shortEn);
+                } else if (state.sortBy === "name") {
+                    cmp = a.shortEn.localeCompare(b.shortEn);
+                } else if (state.sortBy === "location") {
+                    cmp = a.state.localeCompare(b.state) || a.city.localeCompare(b.city);
+                } else if (state.sortBy === "type") {
+                    cmp = a.type.localeCompare(b.type, "zh-CN") || a.rankCurrent - b.rankCurrent;
+                }
+                return state.sortOrder === "asc" ? cmp : -cmp;
+            });
+
+            // 3. 更新顶部计数与平均变动看板
+            const privateCount = sorted.filter(u => u.type === "私立").length;
+            const publicCount = sorted.filter(u => u.type === "公立").length;
+            statTotal.textContent = sorted.length;
+            statPrivate.textContent = privateCount;
+            statPublic.textContent = publicCount;
+
+            if (sorted.length > 0) {
+                const totalDiff = sorted.reduce((sum, u) => sum + (u.rankPrev - u.rankCurrent), 0);
+                const avg = totalDiff / sorted.length;
+                const formattedAvg = (avg > 0 ? "+" : "") + avg.toFixed(1);
+                statAvgDiff.textContent = formattedAvg;
+                statAvgDiff.className = "text-xl font-bold tabular-nums " + (
+                    avg > 0 ? "text-emerald-700" : avg < 0 ? "text-rose-700" : "text-slate-700"
+                );
+            } else {
+                statAvgDiff.textContent = "-";
+                statAvgDiff.className = "text-xl font-bold tabular-nums text-slate-400";
+            }
+
+            // 4. 更新筛选提示文本
+            const activeConditions = [];
+            if (state.selectedState !== "ALL") activeConditions.push(`州: ${state.selectedState}`);
+            if (state.selectedType !== "ALL") activeConditions.push(`性质: ${state.selectedType}`);
+            if (state.selectedRange !== "ALL") {
+                const rangeLabels = { T14: "传统 T14 (1–14名)", TOP30: "Top 30", TOP50: "Top 50" };
+                activeConditions.push(`梯度: ${rangeLabels[state.selectedRange]}`);
+            }
+            if (state.selectedTrend !== "ALL") {
+                const trendLabels = { UP: "排名上升", DOWN: "排名下降", SAME: "持平" };
+                activeConditions.push(`变化: ${trendLabels[state.selectedTrend]}`);
+            }
+            if (query) activeConditions.push(`搜索: "${state.searchQuery.trim()}"`);
+
+            if (activeConditions.length > 0) {
+                filterStatusText.textContent = `筛选条件 [${activeConditions.join(" · ")}] — 共 ${sorted.length} 所法学院`;
+            } else {
+                filterStatusText.textContent = `显示全部 ${sorted.length} 所法学院`;
+            }
+
+            // 5. 空结果处理
+            if (sorted.length === 0) {
+                tbody.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                updateMapPins([]);
+                return;
+            } else {
+                emptyState.classList.add("hidden");
+            }
+
+            // 6. 拼接表格行 HTML（增加唯一行 id 与 data-uni-id 供地图点击跳转定位与悬停联动）
+            const rowsHtml = sorted.map(school => {
+                const mapsUrl = buildGoogleMapsUrl(school);
+                const locationText = `${school.city}, ${school.state}`;
+
+                const t14Badge = school.rankCurrent <= 14
+                    ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100/80 text-amber-800 border border-amber-300/70 align-middle">T14</span>`
+                    : "";
+
+                const badgeHtml = school.type === "私立"
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">私立</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">公立</span>`;
+
+                return `
+                    <tr id="row-${school.id}" data-uni-id="${school.id}" class="hover:bg-blue-50/40 transition-colors group">
+                        <!-- 排名 -->
+                        <td class="py-3.5 pl-5 pr-3 whitespace-nowrap">
+                            ${renderRankCell(school.rankCurrent, school.rankPrev)}
+                        </td>
+
+                        <!-- 法学院名称（简称） -> 链接至官方主页 -->
+                        <td class="py-3.5 px-4">
+                            <a 
+                                href="${school.url}" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                title="访问 ${school.nameCn}（${school.shortEn}）官方网站"
+                                class="inline-flex items-start gap-1.5 font-semibold text-slate-900 hover:text-blue-600 transition-colors"
+                            >
+                                <div>
+                                    <div class="leading-snug">${school.nameCn}（${school.shortEn}）${t14Badge}</div>
+                                    <div class="text-xs font-normal text-slate-400 group-hover:text-blue-500/80 transition-colors mt-0.5">${school.fullEn}</div>
+                                </div>
+                                <svg class="w-3.5 h-3.5 mt-0.5 text-slate-400 group-hover:text-blue-500 opacity-70 group-hover:opacity-100 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                </svg>
+                            </a>
+                        </td>
+
+                        <!-- 城市/州 -> 链接至 Google Maps -->
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <a 
+                                href="${mapsUrl}" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                title="在 Google Maps 中查看 ${school.fullEn} 的位置"
+                                class="inline-flex items-center gap-1.5 text-slate-600 hover:text-blue-600 hover:underline underline-offset-4 transition-colors"
+                            >
+                                <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clip-rule="evenodd" />
+                                </svg>
+                                <span>${locationText}</span>
+                            </a>
+                        </td>
+
+                        <!-- 私立/公立 -->
+                        <td class="py-3.5 pl-4 pr-5 text-center whitespace-nowrap">
+                            ${badgeHtml}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            tbody.innerHTML = rowsHtml;
+
+            // 7. 同步刷新交互式美国地图上的色块标记与州高亮状态
+            updateMapPins(sorted);
+        }
+
+        // =========================================================================
+        // 交互式美国地图渲染、力导向防重叠排布、Tooltip 与点击跳转逻辑
+        // =========================================================================
+        const FIPS_TO_STATE = {
+            "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT",
+            "10": "DE", "11": "D.C.", "12": "FL", "13": "GA", "15": "HI", "16": "ID", "17": "IL",
+            "18": "IN", "19": "IA", "20": "KS", "21": "KY", "22": "LA", "23": "ME", "24": "MD",
+            "25": "MA", "26": "MI", "27": "MN", "28": "MS", "29": "MO", "30": "MT", "31": "NE",
+            "32": "NV", "33": "NH", "34": "NJ", "35": "NM", "36": "NY", "37": "NC", "38": "ND",
+            "39": "OH", "40": "OK", "41": "OR", "42": "PA", "44": "RI", "45": "SC", "46": "SD",
+            "47": "TN", "48": "TX", "49": "UT", "50": "VT", "51": "VA", "53": "WA", "54": "WV",
+            "55": "WI", "56": "WY"
+        };
+
+        // 不显示州标签的极小面积州/特区避免文字拥挤
+        const SKIP_LABEL_STATES = new Set(["D.C.", "RI", "DE", "CT", "NJ", "MD", "MA"]);
+
+        const mapState = {
+            svg: null,
+            zoomLayer: null,
+            statesLayer: null,
+            labelsLayer: null,
+            linksLayer: null,
+            pinsLayer: null,
+            projection: null,
+            zoomBehavior: null,
+            currentFiltered: LAW_SCHOOLS,
+            currentK: 1,
+            width: 960,
+            height: 540
+        };
+
+        const mapLoading = document.getElementById("map-loading");
+        const mapPinCountBadge = document.getElementById("map-pin-count-badge");
+        const mapTooltip = document.getElementById("map-tooltip");
+        const ttRankBadge = document.getElementById("tt-rank-badge");
+        const ttTypeBadge = document.getElementById("tt-type-badge");
+        const ttNameCn = document.getElementById("tt-name-cn");
+        const ttNameEn = document.getElementById("tt-name-en");
+        const ttLocation = document.getElementById("tt-location");
+
+        /**
+         * 初始化 D3 + TopoJSON 美国标准 AlbersUsa 地图
+         */
+        async function initUSMap() {
+            const width = 960;
+            const height = 540;
+            mapState.width = width;
+            mapState.height = height;
+
+            const svg = d3.select("#us-map-wrapper")
+                .append("svg")
+                .attr("viewBox", `0 0 ${width} ${height}`)
+                .attr("preserveAspectRatio", "xMidYMid meet")
+                .attr("class", "w-full h-full block cursor-grab active:cursor-grabbing");
+
+            const zoomLayer = svg.append("g").attr("class", "map-zoom-layer");
+            const statesLayer = zoomLayer.append("g").attr("class", "states-layer");
+            const labelsLayer = zoomLayer.append("g").attr("class", "labels-layer pointer-events-none");
+            const linksLayer = zoomLayer.append("g").attr("class", "links-layer pointer-events-none");
+            const pinsLayer = zoomLayer.append("g").attr("class", "pins-layer");
+
+            const projection = d3.geoAlbersUsa()
+                .scale(1160)
+                .translate([width * 0.48, height * 0.50]);
+
+            const pathGenerator = d3.geoPath().projection(projection);
+
+            mapState.svg = svg;
+            mapState.zoomLayer = zoomLayer;
+            mapState.statesLayer = statesLayer;
+            mapState.labelsLayer = labelsLayer;
+            mapState.linksLayer = linksLayer;
+            mapState.pinsLayer = pinsLayer;
+            mapState.projection = projection;
+
+            // 配置滚轮缩放与拖拽平移
+            const zoomBehavior = d3.zoom()
+                .scaleExtent([1, 7.5])
+                .translateExtent([[-120, -80], [width + 120, height + 80]])
+                .on("zoom", (event) => {
+                    const { transform } = event;
+                    zoomLayer.attr("transform", transform);
+                    mapState.currentK = transform.k;
+                    const invScale = Math.pow(transform.k, -0.62);
+                    pinsLayer.selectAll("g.uni-pin")
+                        .attr("transform", d => `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)}) scale(${invScale.toFixed(3)})`);
+                    linksLayer.selectAll("line.pin-leader")
+                        .attr("stroke-width", (0.85 / transform.k).toFixed(2));
+                });
+
+            svg.call(zoomBehavior);
+            mapState.zoomBehavior = zoomBehavior;
+
+            // 绑定缩放控制按钮
+            document.getElementById("map-zoom-in").addEventListener("click", () => {
+                svg.transition().duration(320).call(zoomBehavior.scaleBy, 1.65);
+            });
+            document.getElementById("map-zoom-out").addEventListener("click", () => {
+                svg.transition().duration(320).call(zoomBehavior.scaleBy, 0.6);
+            });
+            document.getElementById("map-zoom-reset").addEventListener("click", () => {
+                focusMapRegion("ALL");
+            });
+
+            // 绑定快捷区域聚焦按钮
+            document.querySelectorAll(".map-focus-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    focusMapRegion(btn.dataset.focus);
+                });
+            });
+
+            // 加载美国各州 TopoJSON 边界数据（含多源 CDN 容灾）
+            const topoSources = [
+                "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json",
+                "https://unpkg.com/us-atlas@3/states-10m.json"
+            ];
+
+            let usTopo = null;
+            for (const url of topoSources) {
+                try {
+                    const resp = await fetch(url);
+                    if (resp.ok) {
+                        usTopo = await resp.json();
+                        break;
+                    }
+                } catch (err) {
+                    // 尝试下一个镜像源
+                }
+            }
+
+            if (mapLoading) mapLoading.classList.add("hidden");
+
+            if (usTopo) {
+                const statesFeatures = topojson.feature(usTopo, usTopo.objects.states).features;
+
+                statesLayer.selectAll("path.us-state")
+                    .data(statesFeatures)
+                    .enter()
+                    .append("path")
+                    .attr("class", "us-state transition-colors duration-200")
+                    .attr("d", pathGenerator)
+                    .attr("data-state", d => FIPS_TO_STATE[String(d.id).padStart(2, "0")] || "")
+                    .attr("fill", "#e2e8f0")
+                    .attr("stroke", "#ffffff")
+                    .attr("stroke-width", 1.15);
+
+                // 绘制州缩写文字标签
+                labelsLayer.selectAll("text.state-label")
+                    .data(statesFeatures.filter(d => {
+                        const code = FIPS_TO_STATE[String(d.id).padStart(2, "0")];
+                        return code && !SKIP_LABEL_STATES.has(code);
+                    }))
+                    .enter()
+                    .append("text")
+                    .attr("class", "state-label fill-slate-400/90 font-semibold text-[9px] tracking-wider")
+                    .attr("text-anchor", "middle")
+                    .attr("dy", "0.35em")
+                    .attr("x", d => {
+                        const c = pathGenerator.centroid(d);
+                        return isNaN(c[0]) ? -999 : c[0];
+                    })
+                    .attr("y", d => {
+                        const c = pathGenerator.centroid(d);
+                        return isNaN(c[1]) ? -999 : c[1];
+                    })
+                    .text(d => FIPS_TO_STATE[String(d.id).padStart(2, "0")]);
+            }
+
+            // 首次渲染当前筛选结果对应的法学院色块
+            updateMapPins(mapState.currentFiltered);
+        }
+
+        /**
+         * 快捷缩放聚焦到美国重点法学院密集区
+         */
+        function focusMapRegion(region) {
+            if (!mapState.svg || !mapState.zoomBehavior) return;
+            const { width, height } = mapState;
+            let transform = d3.zoomIdentity;
+
+            if (region === "NE") {
+                // 波士顿 - 纽约 - 费城 - 华盛顿 D.C. 东北部走廊
+                transform = d3.zoomIdentity.translate(-width * 2.15, -height * 0.65).scale(3.4);
+            } else if (region === "CA") {
+                // 加州（湾区与南加州）
+                transform = d3.zoomIdentity.translate(width * 0.12, -height * 0.72).scale(2.7);
+            } else if (region === "GL") {
+                // 五大湖/中西部（芝加哥/密歇根/俄亥俄/印第安纳/圣路易斯）
+                transform = d3.zoomIdentity.translate(-width * 1.15, -height * 0.52).scale(2.5);
+            }
+
+            mapState.svg.transition()
+                .duration(520)
+                .ease(d3.easeCubicOut)
+                .call(mapState.zoomBehavior.transform, transform);
+        }
+
+        /**
+         * 利用确定性螺旋网格 + 迭代碰撞分离算法，避免同城多所法学院色块重叠
+         */
+        function computeNonOverlappingPositions(nodes) {
+            nodes.sort((a, b) => a.rankCurrent - b.rankCurrent);
+
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            nodes.forEach((node, idx) => {
+                const angle = idx * goldenAngle;
+                node.x = node.tx + Math.cos(angle) * 1.2;
+                node.y = node.ty + Math.sin(angle) * 1.2;
+            });
+
+            const iterations = 65;
+            const minW = 20;
+            const minH = 14.5;
+
+            for (let iter = 0; iter < iterations; iter++) {
+                for (let i = 0; i < nodes.length; i++) {
+                    nodes[i].x += (nodes[i].tx - nodes[i].x) * 0.08;
+                    nodes[i].y += (nodes[i].ty - nodes[i].y) * 0.08;
+                }
+
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const a = nodes[i];
+                        const b = nodes[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const overlapX = minW - Math.abs(dx);
+                        const overlapY = minH - Math.abs(dy);
+
+                        if (overlapX > 0 && overlapY > 0) {
+                            if (overlapX < overlapY) {
+                                const push = overlapX * 0.52 * (dx >= 0 ? 1 : -1);
+                                a.x -= push;
+                                b.x += push;
+                            } else {
+                                const push = overlapY * 0.52 * (dy >= 0 ? 1 : -1);
+                                a.y -= push;
+                                b.y += push;
+                            }
+                        }
+                    }
+                }
+            }
+            return nodes;
+        }
+
+        /**
+         * 根据当前过滤后的法学院列表刷新地图州高亮与排名小色块
+         */
+        function updateMapPins(filteredSchools) {
+            mapState.currentFiltered = filteredSchools;
+            if (mapPinCountBadge) {
+                mapPinCountBadge.textContent = `${filteredSchools.length} 所`;
+            }
+
+            if (!mapState.projection || !mapState.pinsLayer) return;
+
+            // 1. 更新各州底色高亮
+            const activeStates = new Set(filteredSchools.map(u => u.state));
+            const isFiltered = filteredSchools.length < LAW_SCHOOLS.length;
+
+            mapState.statesLayer.selectAll("path.us-state")
+                .attr("fill", function () {
+                    const st = this.getAttribute("data-state");
+                    if (state.selectedState !== "ALL" && st === state.selectedState) {
+                        return "#bfdbfe";
+                    }
+                    if (isFiltered && activeStates.has(st)) {
+                        return "#dbeafe";
+                    }
+                    return "#e2e8f0";
+                })
+                .attr("stroke", function () {
+                    const st = this.getAttribute("data-state");
+                    if (state.selectedState !== "ALL" && st === state.selectedState) {
+                        return "#3b82f6";
+                    }
+                    return "#ffffff";
+                });
+
+            // 2. 投影经纬度并计算防重叠坐标
+            const rawNodes = [];
+            filteredSchools.forEach(school => {
+                const coords = mapState.projection([school.lng, school.lat]);
+                if (coords && !isNaN(coords[0]) && !isNaN(coords[1])) {
+                    rawNodes.push({
+                        school,
+                        tx: coords[0],
+                        ty: coords[1],
+                        x: coords[0],
+                        y: coords[1]
+                    });
+                }
+            });
+
+            const nodes = computeNonOverlappingPositions(rawNodes);
+            const invScale = Math.pow(mapState.currentK || 1, -0.62);
+
+            // 3. 绘制指引线
+            const leaderLines = nodes.filter(d => Math.hypot(d.x - d.tx, d.y - d.ty) > 10);
+            mapState.linksLayer.selectAll("line.pin-leader")
+                .data(leaderLines, d => d.school.id)
+                .join("line")
+                .attr("class", "pin-leader")
+                .attr("x1", d => d.tx.toFixed(1))
+                .attr("y1", d => d.ty.toFixed(1))
+                .attr("x2", d => d.x.toFixed(1))
+                .attr("y2", d => d.y.toFixed(1))
+                .attr("stroke", "#64748b")
+                .attr("stroke-opacity", 0.45)
+                .attr("stroke-width", (0.85 / (mapState.currentK || 1)).toFixed(2));
+
+            // 4. 绘制带当前排名数字的小色块徽章
+            const pinGroups = mapState.pinsLayer.selectAll("g.uni-pin")
+                .data(nodes, d => d.school.id)
+                .join(
+                    enter => {
+                        const g = enter.append("g")
+                            .attr("class", "uni-pin");
+
+                        g.append("rect")
+                            .attr("rx", 4)
+                            .attr("ry", 4)
+                            .attr("stroke", "#ffffff")
+                            .attr("stroke-width", 1.2);
+
+                        g.append("text")
+                            .attr("text-anchor", "middle")
+                            .attr("dy", "0.35em")
+                            .attr("fill", "#ffffff")
+                            .attr("font-weight", "700")
+                            .attr("font-size", "9px")
+                            .style("font-variant-numeric", "tabular-nums")
+                            .style("pointer-events", "none");
+
+                        return g;
+                    },
+                    update => update,
+                    exit => exit.remove()
+                );
+
+            pinGroups
+                .attr("transform", d => `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)}) scale(${invScale.toFixed(3)})`)
+                .each(function (d) {
+                    const rankStr = String(d.school.rankCurrent);
+                    const boxW = rankStr.length >= 3 ? 23 : (rankStr.length === 2 ? 19 : 16);
+                    const boxH = 14;
+                    const fillCol = d.school.type === "私立" ? "#4f46e5" : "#059669"; // 私立靛蓝 / 公立翠绿
+
+                    const g = d3.select(this);
+                    g.select("rect")
+                        .attr("x", -boxW / 2)
+                        .attr("y", -boxH / 2)
+                        .attr("width", boxW)
+                        .attr("height", boxH)
+                        .attr("fill", fillCol);
+
+                    g.select("text")
+                        .text(rankStr);
+                })
+                .on("mouseenter", function (event, d) {
+                    this.parentNode.appendChild(this);
+                    showMapTooltip(event, d.school);
+                    const targetRow = document.getElementById(`row-${d.school.id}`);
+                    if (targetRow) targetRow.classList.add("bg-amber-50/90");
+                })
+                .on("mousemove", function (event) {
+                    positionMapTooltip(event);
+                })
+                .on("mouseleave", function (event, d) {
+                    hideMapTooltip();
+                    const targetRow = document.getElementById(`row-${d.school.id}`);
+                    if (targetRow) targetRow.classList.remove("bg-amber-50/90");
+                })
+                .on("click", function (event, d) {
+                    event.stopPropagation();
+                    hideMapTooltip();
+                    jumpToSchoolRow(d.school.id);
+                });
+        }
+
+        /**
+         * 显示并填充悬浮提示框内容
+         */
+        function showMapTooltip(event, school) {
+            const diff = school.rankPrev - school.rankCurrent;
+            let trendText = "较上年持平";
+            if (diff > 0) trendText = `▲ 上升 ${diff} 位`;
+            else if (diff < 0) trendText = `▼ 下降 ${Math.abs(diff)} 位`;
+
+            const t14Tag = school.rankCurrent <= 14 ? " · T14" : "";
+            ttRankBadge.textContent = `#${school.rankCurrent}${t14Tag}（${trendText}）`;
+            ttTypeBadge.textContent = school.type;
+            ttTypeBadge.className = school.type === "私立"
+                ? "px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/35 text-indigo-200 border border-indigo-400/40"
+                : "px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/35 text-emerald-200 border border-emerald-400/40";
+
+            ttNameCn.textContent = `${school.nameCn}（${school.shortEn}）`;
+            ttNameEn.textContent = school.fullEn;
+            ttLocation.textContent = `📍 ${school.city}, ${school.state}`;
+
+            mapTooltip.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                mapTooltip.classList.remove("opacity-0");
+            });
+            positionMapTooltip(event);
+        }
+
+        /**
+         * 随鼠标智能定位 Tooltip
+         */
+        function positionMapTooltip(event) {
+            const offset = 14;
+            const rect = mapTooltip.getBoundingClientRect();
+            let left = event.clientX + offset;
+            let top = event.clientY + offset;
+
+            if (left + rect.width > window.innerWidth - 12) {
+                left = event.clientX - rect.width - offset;
+            }
+            if (top + rect.height > window.innerHeight - 12) {
+                top = event.clientY - rect.height - offset;
+            }
+
+            mapTooltip.style.left = `${Math.max(8, left)}px`;
+            mapTooltip.style.top = `${Math.max(8, top)}px`;
+        }
+
+        /**
+         * 隐藏悬浮提示框
+         */
+        function hideMapTooltip() {
+            mapTooltip.classList.add("opacity-0");
+            mapTooltip.classList.add("hidden");
+        }
+
+        /**
+         * 点击地图色块后平滑滚动跳转到对应表格行并触发醒目高亮动画
+         */
+        function jumpToSchoolRow(schoolId) {
+            const row = document.getElementById(`row-${schoolId}`);
+            if (!row) return;
+
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            row.classList.remove("row-highlight-pulse");
+            void row.offsetWidth;
+            row.classList.add("row-highlight-pulse");
+        }
+
+        /**
+         * 重置所有筛选与排序条件
+         */
+        function resetAllFilters() {
+            state.selectedState = "ALL";
+            state.selectedType = "ALL";
+            state.selectedRange = "ALL";
+            state.selectedTrend = "ALL";
+            state.searchQuery = "";
+            state.sortBy = "rank";
+            state.sortOrder = "asc";
+
+            stateSelect.value = "ALL";
+            searchInput.value = "";
+            clearSearchBtn.classList.add("hidden");
+
+            typeButtons.forEach(btn => {
+                if (btn.dataset.type === "ALL") {
+                    btn.classList.add("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
+                    btn.classList.remove("text-slate-600", "font-medium");
+                } else {
+                    btn.classList.remove("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
+                    btn.classList.add("text-slate-600", "font-medium");
+                }
+            });
+
+            rangeButtons.forEach(btn => {
+                if (btn.dataset.range === "ALL") {
+                    btn.className = "range-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition";
+                } else if (btn.dataset.range === "T14") {
+                    btn.className = "range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100/70 transition";
+                } else {
+                    btn.className = "range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition";
+                }
+            });
+
+            trendButtons.forEach(btn => {
+                if (btn.dataset.trend === "ALL") {
+                    btn.classList.add("bg-slate-800", "text-white", "font-semibold");
+                    btn.classList.remove("bg-slate-100", "text-slate-600", "font-medium");
+                } else {
+                    btn.classList.remove("bg-slate-800", "text-white", "font-semibold");
+                    if (btn.dataset.trend === "SAME") {
+                        btn.classList.add("bg-slate-100", "text-slate-600", "font-medium");
+                    } else {
+                        btn.classList.add("font-medium");
+                    }
+                }
+            });
+
+            updateSortIcons();
+            renderTable();
+        }
+
+        // 绑定州选择器事件
+        stateSelect.addEventListener("change", (e) => {
+            state.selectedState = e.target.value;
+            renderTable();
+        });
+
+        // 绑定公私立切换按钮
+        typeButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                state.selectedType = btn.dataset.type;
+
+                typeButtons.forEach(b => {
+                    b.classList.remove("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
+                    b.classList.add("text-slate-600", "font-medium");
+                });
+                btn.classList.add("bg-white", "text-slate-900", "shadow-sm", "font-semibold");
+                btn.classList.remove("text-slate-600", "font-medium");
+
+                renderTable();
+            });
+        });
+
+        // 绑定排名梯度快捷按钮
+        rangeButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                state.selectedRange = btn.dataset.range;
+
+                rangeButtons.forEach(b => {
+                    if (b.dataset.range === "T14") {
+                        b.className = "range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100/70 transition";
+                    } else {
+                        b.className = "range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition";
+                    }
+                });
+                btn.className = "range-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition";
+
+                renderTable();
+            });
+        });
+
+        // 绑定升降趋势按钮
+        trendButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                state.selectedTrend = btn.dataset.trend;
+
+                trendButtons.forEach(b => {
+                    b.classList.remove("bg-slate-800", "text-white", "font-semibold");
+                    b.classList.add("font-medium");
+                    if (b.dataset.trend === "ALL" || b.dataset.trend === "SAME") {
+                        b.classList.add("bg-slate-100", "text-slate-600");
+                    }
+                });
+                btn.classList.remove("bg-slate-100", "text-slate-600", "font-medium");
+                btn.classList.add("bg-slate-800", "text-white", "font-semibold");
+
+                renderTable();
+            });
+        });
+
+        // 绑定表头排序事件
+        sortHeaders.forEach(th => {
+            th.addEventListener("click", () => {
+                const field = th.dataset.sort;
+                if (state.sortBy === field) {
+                    state.sortOrder = state.sortOrder === "asc" ? "desc" : "asc";
+                } else {
+                    state.sortBy = field;
+                    state.sortOrder = "asc";
+                }
+                updateSortIcons();
+                renderTable();
+            });
+        });
+
+        // 绑定搜索框事件
+        searchInput.addEventListener("input", (e) => {
+            state.searchQuery = e.target.value;
+            if (state.searchQuery.length > 0) {
+                clearSearchBtn.classList.remove("hidden");
+            } else {
+                clearSearchBtn.classList.add("hidden");
+            }
+            renderTable();
+        });
+
+        clearSearchBtn.addEventListener("click", () => {
+            state.searchQuery = "";
+            searchInput.value = "";
+            clearSearchBtn.classList.add("hidden");
+            searchInput.focus();
+            renderTable();
+        });
+
+        resetFiltersBtn.addEventListener("click", resetAllFilters);
+        emptyResetBtn.addEventListener("click", resetAllFilters);
+
+        // 页面初始化
+        initStateDropdown();
+        updateSortIcons();
+        renderTable();
+        initUSMap();
+    </script>
+</body>
+</html>
