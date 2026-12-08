@@ -42,6 +42,8 @@ module.exports = {
     content: ["./index.html", "./app.js", "./guide.html", "./scripts/**/*.mjs", "./school/**/*.html"],
     theme: {
         extend: {
+            // 宽屏并排布局断点：地图与排名表格左右并排
+            screens: { split: "1400px" },
             colors,
             fontFamily: {
                 sans: ["-apple-system", "BlinkMacSystemFont", '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans SC"', '"Segoe UI"', "Roboto", "sans-serif"],

@@ -1,0 +1,11 @@
+# Cloudflare Pages 响应头
+# 第三方库与地图数据极少变化：缓存 7 天（文件名未带 hash，不使用 immutable）
+/assets/vendor/*
+  Cache-Control: public, max-age=604800
+
+/assets/*.png
+  Cache-Control: public, max-age=604800
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

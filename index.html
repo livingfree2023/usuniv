@@ -36,7 +36,7 @@
 
     <!-- 顶部深色玻璃态渐变 Hero 头部与两级自动换行 Pill 导航 -->
     <header class="theme-fixed bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white border-b border-slate-800 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-4 sm:pt-8 sm:pb-6">
+        <div class="max-w-7xl split:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-4 sm:pt-8 sm:pb-6">
             <!-- 顶部标题与操作栏 -->
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
@@ -156,7 +156,7 @@
     </header>
 
     <!-- 主内容区域 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
+    <main class="flex-1 max-w-7xl split:max-w-[1760px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
 
         <!-- 实时统计概览 + 筛选控制栏 -->
         <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/90 space-y-4">
@@ -351,8 +351,11 @@
             </div>
         </section>
 
+        <!-- 宽屏（≥1400px）：地图与排名表格左右并排，地图吸顶；窄屏上下排列 -->
+        <div class="space-y-4 sm:space-y-5 split:space-y-0 split:grid split:grid-cols-2 split:gap-5 split:items-start">
+
         <!-- 交互式美国地理分布地图区域 -->
-        <section class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden" id="us-map-section">
+        <section class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden split:sticky split:top-4" id="us-map-section">
             <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
@@ -403,7 +406,7 @@
             </div>
 
             <!-- 地图画布容器 -->
-            <div id="us-map-wrapper" class="relative w-full bg-gradient-to-b from-slate-50/70 to-blue-50/30 select-none overflow-hidden" style="height: clamp(250px, 60vw, 480px);">
+            <div id="us-map-wrapper" class="map-canvas relative w-full bg-gradient-to-b from-slate-50/70 to-blue-50/30 select-none overflow-hidden">
                 <div id="map-loading" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 z-10 pointer-events-none">
                     <svg class="w-6 h-6 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -441,7 +444,7 @@
 
         <!-- 排名数据表格卡片 -->
         <section class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden" id="ranking-table-section">
-            <div class="overflow-x-auto sm:max-h-[74vh]" id="ranking-table-scroll-container">
+            <div class="overflow-x-auto sm:max-h-[74vh] split:max-h-[calc(100vh-2rem)]" id="ranking-table-scroll-container">
                 <table class="w-full text-left border-collapse">
                     <thead class="bg-slate-50/95 backdrop-blur sticky top-0 z-10 border-b border-slate-200 select-none">
                         <tr>
@@ -472,13 +475,13 @@
                                     <span id="sort-icon-admit" class="text-slate-300 text-[11px]">⇅</span>
                                 </div>
                             </th>
-                            <th scope="col" data-sort="location" class="hidden xl:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[165px]">
+                            <th scope="col" data-sort="location" class="hidden xl:table-cell split:hidden sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 min-w-[165px]">
                                 <div class="inline-flex items-center gap-1.5">
                                     <span>城市/州</span>
                                     <span id="sort-icon-location" class="text-slate-300 text-[11px]">⇅</span>
                                 </div>
                             </th>
-                            <th scope="col" data-sort="type" class="hidden lg:table-cell sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-3 text-xs font-bold uppercase tracking-wider text-slate-700 text-center w-24">
+                            <th scope="col" data-sort="type" class="hidden lg:table-cell split:hidden sort-header cursor-pointer hover:bg-slate-100/80 transition py-3.5 px-3 text-xs font-bold uppercase tracking-wider text-slate-700 text-center w-24">
                                 <div class="inline-flex items-center justify-center gap-1.5">
                                     <span>私立/公立</span>
                                     <span id="sort-icon-type" class="text-slate-300 text-[11px]">⇅</span>
@@ -516,10 +519,12 @@
             </div>
         </section>
 
+        </div>
+
     </main>
 
     <!-- 页脚 -->
-    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-2">
+    <footer class="max-w-7xl split:max-w-[1760px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-2">
         <p>排名：2027 U.S. News & World Report · 费用 / 录取 / 国际生等数据：美国教育部 College Scorecard（公立校费用按州外学费换算，仅供参考）</p>
         <p><a href="guide.html" class="hover:text-blue-600 underline underline-offset-4">中国学生留学美国申请指南</a></p>
     </footer>

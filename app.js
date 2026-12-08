@@ -540,9 +540,9 @@ function renderTable() {
                             </svg>
                         </a>
                         <div class="flex flex-wrap items-center gap-1 mt-1 empty:hidden">${tierBadgeHtml(tier, "按你填写的 SAT 与该校录取率粗估，仅供参考")}${facts.needBlind ? `<span class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-bold border bg-sky-50 text-sky-700 border-sky-200/80" title="对国际生 need-blind：录取时不考虑家庭经济需求（以学校官网为准）">国际生 Need-blind</span>` : ""}</div>
-                        <div class="xl:hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                        <div class="xl:hidden split:flex mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                             <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600">📍 ${locationText}</a>
-                            <span class="lg:hidden ${item.type === "私立" ? "text-indigo-600" : "text-emerald-600"} font-semibold">${item.type}</span>
+                            <span class="lg:hidden split:inline ${item.type === "私立" ? "text-indigo-600" : "text-emerald-600"} font-semibold">${item.type}</span>
                             <span class="md:hidden tabular-nums">录取 ${fmtPct(facts.admit)} · ${fmtMoney(facts.cost)}/年</span>
                             <button type="button" onclick="openProfileDrawer('${item.uid}')" class="sm:hidden text-blue-600 font-semibold">档案 ›</button>
                         </div>
@@ -564,7 +564,7 @@ function renderTable() {
                 </td>
 
                 <!-- 城市/州 -> Google Maps -->
-                <td class="hidden xl:table-cell py-3.5 px-4 whitespace-nowrap">
+                <td class="hidden xl:table-cell split:hidden py-3.5 px-4 whitespace-nowrap">
                     <a 
                         href="${mapsUrl}" 
                         target="_blank" 
@@ -580,7 +580,7 @@ function renderTable() {
                 </td>
 
                 <!-- 私立/公立 -->
-                <td class="hidden lg:table-cell py-3.5 px-3 text-center whitespace-nowrap">
+                <td class="hidden lg:table-cell split:hidden py-3.5 px-3 text-center whitespace-nowrap">
                     ${badgeHtml}
                 </td>
 
@@ -932,9 +932,8 @@ function updateMapPins(filteredItems) {
             g.select("text").text(rankStr);
         })
         .on("mouseenter", function (event, d) {
-            // 置顶当前色块。注意：只在不是最后一个子节点时移动，
-            // 否则每次移动 DOM 都会重新触发 mouseenter，形成死循环并吞掉 click / mouseleave
-            if (this.parentNode.lastChild !== this) this.parentNode.appendChild(this);
+            // 注意：不要在这里把色块移到 DOM 末尾"置顶"——移动悬停中的节点会让浏览器重新触发
+            // mouseenter，并可能吞掉紧接着的 click / mouseleave（色块已做防重叠布局，无需置顶）
             if (IS_TOUCH_ONLY) return;
             showMapTooltip(event, d.item);
             setHoveredRow(d.item.rowId);

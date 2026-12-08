@@ -82,3 +82,9 @@ html.dark { --pulse-a: rgba(250, 204, 21, 0.28); --pulse-b: rgba(250, 204, 21, 0
 .drawer-panel {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* 地图画布高度：窄屏随宽度缩放；宽屏并排时按地图比例（960×540）留出图例与聚焦按钮空间 */
+.map-canvas { height: clamp(250px, 60vw, 480px); }
+@media (min-width: 1400px) {
+    .map-canvas { height: auto; aspect-ratio: 960 / 600; }
+}
